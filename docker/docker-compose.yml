@@ -1,0 +1,256 @@
+# =====================================================================
+#  گل قشنگ — full self-hosted stack
+#  Supabase (Postgres, Auth, REST, Realtime, Storage, Studio) + website
+#
+#  Usage:
+#    cp docker/.env.example docker/.env   # adjust secrets in production
+#    cp .env.example .env.local
+#    docker compose -f docker/docker-compose.yml up -d --build
+#
+#  Afterwards:
+#    • App            → http://localhost:3000
+#    • Supabase Studio→ http://localhost:8000  (login: DASHBOARD_*)
+#    • Admin panel    → http://localhost:3000/admin
+#      (admin@goleghashang.ir / Gol1234! — change after first login)
+# =====================================================================
+
+name: goleghashang
+
+services:
+  # -------------------------------------------------------------------
+  # PostgreSQL + everything Supabase needs (roles, extensions, auth schema)
+  # -------------------------------------------------------------------
+  db:
+    # POSTGRES_IMAGE can override the default to work around mirror issues.
+    image: ${POSTGRES_IMAGE:-${IMAGE_REGISTRY_PREFIX:-}supabase/postgres:15.8.1.078}
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "pg_isready", "-U", "postgres", "-h", "localhost"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+    command:
+      - postgres
+      - -c
+      - config_file=/etc/postgresql/postgresql.conf
+      - -c
+      - log_min_messages=fatal
+    environment:
+      POSTGRES_HOST: /var/run/postgresql
+      POSTGRES_PORT: 5432
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+      JWT_SECRET: ${JWT_SECRET}
+      JWT_EXP: ${JWT_EXP:-3600}
+    volumes:
+      - db_data:/var/lib/postgresql/data
+      # Mount inside the image's own migrations dir so it runs via migrate.sh
+      # as supabase_admin AFTER roles/schemas are bootstrapped.
+      - ../supabase/migrations/00001_init.sql:/docker-entrypoint-initdb.d/migrations/0001_goleghashang_init.sql
+      - ../supabase/migrations/00002_custom_builder.sql:/docker-entrypoint-initdb.d/migrations/0002_goleghashang_custom.sql
+      # Set service-role passwords from POSTGRES_PASSWORD (official pattern).
+      - ./roles.sql:/docker-entrypoint-initdb.d/init-scripts/99-roles.sql
+      - ../supabase/seed.sql:/seed/seed.sql
+    ports:
+      - "5432:5432"
+
+  # -------------------------------------------------------------------
+  # API gateway
+  # -------------------------------------------------------------------
+  kong:
+    image: ${IMAGE_REGISTRY_PREFIX:-}kong:2.8.1
+    restart: unless-stopped
+    environment:
+      KONG_DATABASE: "off"
+      KONG_DECLARATIVE_CONFIG: /var/lib/kong/kong.yml
+      KONG_DNS_ORDER: LAST,A,CNAME
+      KONG_PLUGINS: request-transformer,cors,key-auth,acl,basic-auth
+    volumes:
+      - ./kong.yml:/var/lib/kong/kong.yml:ro
+    ports:
+      - "${KONG_HTTP_PORT:-8000}:8000/tcp"
+      - "${KONG_HTTPS_PORT:-8443}:8443/tcp"
+    depends_on:
+      - auth
+      - rest
+      - realtime
+      - storage
+      - meta
+
+  # -------------------------------------------------------------------
+  # GoTrue auth
+  # -------------------------------------------------------------------
+  auth:
+    image: ${IMAGE_REGISTRY_PREFIX:-}supabase/gotrue:v2.178.0
+    restart: unless-stopped
+    environment:
+      GOTRUE_API_HOST: 0.0.0.0
+      GOTRUE_API_PORT: 9999
+      API_EXTERNAL_URL: ${API_EXTERNAL_URL:-http://localhost:8000}
+      GOTRUE_DB_DRIVER: postgres
+      GOTRUE_DB_DATABASE_URL: postgres://supabase_auth_admin:${POSTGRES_PASSWORD}@db:5432/postgres
+      GOTRUE_SITE_URL: ${SITE_URL:-http://localhost:3000}
+      GOTRUE_URI_ALLOW_LIST: ${ADDITIONAL_REDIRECT_URLS:-}
+      GOTRUE_DISABLE_SIGNUP: ${DISABLE_SIGNUP:-false}
+      GOTRUE_JWT_SECRET: ${JWT_SECRET}
+      GOTRUE_JWT_EXP: ${JWT_EXP:-3600}
+      GOTRUE_JWT_DEFAULT_GROUP_NAME: authenticated
+      GOTRUE_JWT_ADMIN_ROLES: service_role
+      GOTRUE_EXTERNAL_EMAIL_ENABLED: "true"
+      GOTRUE_MAILER_AUTOCONFIRM: ${GOTRUE_MAILER_AUTOCONFIRM:-true}
+      GOTRUE_SMTP_ADMIN_EMAIL: ${SMTP_ADMIN_EMAIL:-admin@goleghashang.ir}
+      GOTRUE_SMTP_HOST: ${SMTP_HOST:-mail}
+      GOTRUE_SMTP_PORT: ${SMTP_PORT:-2500}
+      GOTRUE_SMTP_USER: ${SMTP_USER:-}
+      GOTRUE_SMTP_PASS: ${SMTP_PASS:-}
+      GOTRUE_SMTP_SENDER_NAME: "گل قشنگ"
+    depends_on:
+      db:
+        condition: service_healthy
+
+  # -------------------------------------------------------------------
+  # PostgREST
+  # -------------------------------------------------------------------
+  rest:
+    image: ${IMAGE_REGISTRY_PREFIX:-}postgrest/postgrest:v14.1
+    restart: unless-stopped
+    environment:
+      PGRST_DB_URI: postgres://authenticator:${POSTGRES_PASSWORD}@db:5432/postgres
+      PGRST_DB_SCHEMAS: public,storage
+      PGRST_DB_ANON_ROLE: anon
+      PGRST_JWT_SECRET: ${JWT_SECRET}
+      PGRST_DB_USE_LEGACY_GUCS: "false"
+      PGRST_APP_SETTINGS_JWT_SECRET: ${JWT_SECRET}
+      PGRST_APP_SETTINGS_JWT_EXP: ${JWT_EXP:-3600}
+    depends_on:
+      db:
+        condition: service_healthy
+
+  # -------------------------------------------------------------------
+  # Realtime
+  # -------------------------------------------------------------------
+  realtime:
+    image: ${IMAGE_REGISTRY_PREFIX:-}supabase/realtime:v2.33.76
+    restart: unless-stopped
+    environment:
+      DB_HOST: db
+      DB_PORT: 5432
+      # The official self-host stack connects Realtime as supabase_admin.
+      DB_USER: supabase_admin
+      DB_PASSWORD: ${POSTGRES_PASSWORD}
+      DB_NAME: postgres
+      DB_SSL: "false"
+      PORT: 4000
+      JWT_SECRET: ${JWT_SECRET}
+      SECURE_CHANNELS: "true"
+      REPLICATION_MODE: RLS
+      REPLICATION_POLL_INTERVAL: 100
+      API_JWT_SECRET: ${JWT_SECRET}
+      RLIMIT_NOFILE: "1048576"
+      SECRET_KEY_BASE: ${REALTIME_SECRET_KEY_BASE}
+      APP_NAME: realtime
+    depends_on:
+      db:
+        condition: service_healthy
+
+  # -------------------------------------------------------------------
+  # Storage API
+  # -------------------------------------------------------------------
+  storage:
+    # v1.x images are Nix-based and broken via these mirrors on this host;
+    # v0.46.4 (Ubuntu-based) is verified working.
+    image: ${STORAGE_IMAGE:-${IMAGE_REGISTRY_PREFIX:-}supabase/storage-api:v0.46.4}
+    restart: unless-stopped
+    environment:
+      SERVER_PORT: 5000
+      SERVER_REGION: local
+      DATABASE_URL: postgres://supabase_storage_admin:${POSTGRES_PASSWORD}@db:5432/postgres
+      FILE_SIZE_LIMIT: 52428800
+      STORAGE_BACKEND: file
+      FILE_STORAGE_BACKEND_PATH: /var/lib/storage
+      ANON_KEY: ${ANON_KEY}
+      SERVICE_KEY: ${SERVICE_ROLE_KEY}
+      TENANT_ID: stub
+      REGION: stub
+      GLOBAL_S3_BUCKET: stub
+      PGRST_JWT_SECRET: ${JWT_SECRET}
+      ENABLE_IMAGE_TRANSFORMATION: "true"
+      IMGPROXY_URL: http://imgproxy:5001
+    volumes:
+      - storage_data:/var/lib/storage
+    depends_on:
+      db:
+        condition: service_healthy
+      imgproxy:
+        condition: service_started
+
+  imgproxy:
+    image: ${IMAGE_REGISTRY_PREFIX:-}darthsim/imgproxy:v3.8.0
+    restart: unless-stopped
+    environment:
+      IMGPROXY_BIND: ":5001"
+
+  # -------------------------------------------------------------------
+  # Postgres meta (schema introspection used by Studio)
+  # -------------------------------------------------------------------
+  meta:
+    image: ${IMAGE_REGISTRY_PREFIX:-}supabase/postgres-meta:v0.84.2
+    restart: unless-stopped
+    environment:
+      PG_META_PORT: 8080
+      PG_META_DB_HOST: db
+      PG_META_DB_PASSWORD: ${POSTGRES_PASSWORD}
+    depends_on:
+      db:
+        condition: service_healthy
+
+  # -------------------------------------------------------------------
+  # Supabase Studio
+  # -------------------------------------------------------------------
+  studio:
+    image: ${IMAGE_REGISTRY_PREFIX:-}supabase/studio:latest
+    restart: unless-stopped
+    environment:
+      STUDIO_PG_META_URL: http://meta:8080
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+      DEFAULT_ORGANIZATION_NAME: goleghashang
+      DEFAULT_PROJECT_NAME: goleghashang
+      SUPABASE_URL: http://kong:8000
+      SUPABASE_PUBLIC_URL: ${API_EXTERNAL_URL:-http://localhost:8000}
+      SUPABASE_ANON_KEY: ${ANON_KEY}
+      SUPABASE_SERVICE_KEY: ${SERVICE_ROLE_KEY}
+      AUTH_JWT_SECRET: ${JWT_SECRET}
+      STUDIO_DASHBOARD_USERNAME: ${DASHBOARD_USERNAME:-admin}
+      STUDIO_DASHBOARD_PASSWORD: ${DASHBOARD_PASSWORD:-goleghashang-studio}
+    depends_on:
+      - meta
+      - kong
+
+  # -------------------------------------------------------------------
+  # Next.js website (گل قشنگ)
+  # -------------------------------------------------------------------
+  app:
+    build:
+      context: ..
+      dockerfile: Dockerfile
+      args:
+        NODE_IMAGE: ${IMAGE_REGISTRY_PREFIX:-}node:24-alpine
+        NEXT_PUBLIC_SUPABASE_URL: ${API_EXTERNAL_URL:-http://localhost:8000}
+        NEXT_PUBLIC_SUPABASE_ANON_KEY: ${ANON_KEY}
+        NEXT_PUBLIC_SITE_URL: ${SITE_URL:-http://localhost:3000}
+    restart: unless-stopped
+    environment:
+      NEXT_PUBLIC_SUPABASE_URL: ${API_EXTERNAL_URL:-http://localhost:8000}
+      NEXT_PUBLIC_SUPABASE_ANON_KEY: ${ANON_KEY}
+      SUPABASE_SERVICE_ROLE_KEY: ${SERVICE_ROLE_KEY}
+      SUPABASE_INTERNAL_URL: http://kong:8000
+      NEXT_PUBLIC_SITE_URL: ${SITE_URL:-http://localhost:3000}
+      HOSTNAME: "0.0.0.0"
+      PORT: 3000
+    ports:
+      - "3000:3000"
+    depends_on:
+      - kong
+
+volumes:
+  db_data:
+  storage_data:

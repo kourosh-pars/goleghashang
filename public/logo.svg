@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" fill="none">
+  <!-- گل قشنگ monogram: a soft five-petal bloom -->
+  <g>
+    <ellipse cx="32" cy="20.5" rx="9.5" ry="14.5" fill="#D8A6B6" transform="rotate(0 32 20.5)"/>
+    <ellipse cx="32" cy="20.5" rx="9.5" ry="14.5" fill="#EBD3DA" transform="rotate(72 32 20.5)"/>
+    <ellipse cx="32" cy="20.5" rx="9.5" ry="14.5" fill="#D8A6B6" transform="rotate(144 32 20.5)"/>
+    <ellipse cx="32" cy="20.5" rx="9.5" ry="14.5" fill="#EBD3DA" transform="rotate(216 32 20.5)"/>
+    <ellipse cx="32" cy="20.5" rx="9.5" ry="14.5" fill="#D8A6B6" transform="rotate(288 32 20.5)"/>
+    <circle cx="32" cy="20.5" r="7.5" fill="#542342"/>
+    <circle cx="32" cy="20.5" r="3.2" fill="#C9A45C"/>
+    <path d="M32 32.5 C30.6 37 27.4 39.6 23 40.2 C28.4 42.6 30.4 46.2 29 52 C31.4 48 33.4 48 36 52 C34.4 46 36.4 42.4 42 40 C37.6 39.8 34.4 37 32 32.5 Z" fill="#9BAA91"/>
+    <path d="M32 34.2 C31.2 38.8 28.8 40.6 24.5 41.4 C29.2 43.4 31.2 46.2 30.2 51.4 C32.6 47.8 34.6 47.8 37.4 51.4 C35.8 46.2 37.6 43.2 42.8 41.2 C38.2 41 35.4 38.8 32 34.2 Z" fill="#737D5B"/>
+  </g>
+</svg>
