@@ -69,7 +69,7 @@ export function LoginForm() {
         {pending ? "در حال ورود…" : "ورود"}
       </button>
 
-      <p className="mt-5 rounded-2xl bg-cream p-3 text-center text-[11px] leading-6 text-muted">
+      {/* <p className="mt-5 rounded-2xl bg-cream p-3 text-center text-[11px] leading-6 text-muted">
         ورود پیش‌فرض:{" "}
         <b dir="ltr" className="font-mono">
           admin@goleghashang.ir
@@ -80,7 +80,7 @@ export function LoginForm() {
         </b>
         <br />
         پس از اولین ورود، رمز را تغییر دهید.
-      </p>
+      </p> */}
     </form>
   );
 }

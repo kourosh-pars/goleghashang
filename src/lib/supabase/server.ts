@@ -10,7 +10,8 @@ function fetchWithTimeout(input: RequestInfo | URL, init?: RequestInit) {
 }
 
 export function getSupabaseEnv() {
-  const publicUrl = process.env.NEXT_PUBLIC_SUPABASE_URL;
+  // Strip trailing slashes so URL joins never produce `//storage/...`.
+  const publicUrl = process.env.NEXT_PUBLIC_SUPABASE_URL?.replace(/\/+$/, "");
   const anonKey = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
   if (!publicUrl || !anonKey) {
     throw new Error(
@@ -18,7 +19,9 @@ export function getSupabaseEnv() {
     );
   }
   // Server-side URL (e.g. the Docker network alias) — defaults to the public one.
-  const internalUrl = process.env.SUPABASE_INTERNAL_URL || publicUrl;
+  const internalUrl = (
+    process.env.SUPABASE_INTERNAL_URL || publicUrl
+  ).replace(/\/+$/, "");
   return { url: internalUrl, publicUrl, anonKey };
 }
 

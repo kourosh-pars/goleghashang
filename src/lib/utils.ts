@@ -92,7 +92,11 @@ export function resolveImageUrl(
     path.startsWith("/")
   )
     return path;
-  const base = supabaseUrl ?? process.env.NEXT_PUBLIC_SUPABASE_URL ?? "";
+  const base = (
+    supabaseUrl ??
+    process.env.NEXT_PUBLIC_SUPABASE_URL ??
+    ""
+  ).replace(/\/+$/, "");
   return `${base}/storage/v1/object/public/${path}`;
 }
 

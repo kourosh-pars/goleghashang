@@ -4,7 +4,7 @@ import { AdminTable, EmptyRow, PageHeader } from "@/components/admin/admin-ui";
 import { AdminDialog } from "@/components/admin/admin-dialog";
 import { deleteCategoryAction, saveCategoryAction } from "@/actions/admin";
 import { Input, Label, Select, Textarea } from "@/components/ui/inputs";
-import { faNum } from "@/lib/utils";
+import { faNum, resolveImageUrl } from "@/lib/utils";
 import type { CategoryRow } from "@/lib/types";
 
 export const metadata = {
@@ -79,7 +79,7 @@ export default async function AdminCategoriesPage() {
               <td className="px-4 py-3">
                 <span className="relative block h-12 w-10 overflow-hidden rounded-lg bg-cream">
                   {c.image_path ? (
-                    <Image src={c.image_path.startsWith("http") || c.image_path.startsWith("/") ? c.image_path : `${process.env.NEXT_PUBLIC_SUPABASE_URL}/storage/v1/object/public/${c.image_path}`} alt="" fill sizes="40px" className="object-cover" />
+                    <Image src={resolveImageUrl(c.image_path)} alt="" fill sizes="40px" className="object-cover" />
                   ) : (
                     <span className="grid h-full w-full place-items-center text-lg">🌸</span>
                   )}

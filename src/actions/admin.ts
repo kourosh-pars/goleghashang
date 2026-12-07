@@ -2,8 +2,7 @@
 
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
-import { createAdminClient } from "@/lib/supabase/admin";
-import { isAdmin } from "@/lib/supabase/server";
+import { createClient, isAdmin } from "@/lib/supabase/server";
 import { slugifyFa } from "@/lib/utils";
 import type { OptionValue } from "@/lib/types";
 
@@ -79,7 +78,7 @@ export async function saveProductAction(
     return { error: "داده‌های فرم نامعتبر است." };
   }
 
-  const admin = createAdminClient();
+  const supabase = await createClient();
 
   const productRow = {
     title,
@@ -102,14 +101,14 @@ export async function saveProductAction(
   let productId: string;
 
   if (id) {
-    const { error } = await admin
+    const { error } = await supabase
       .from("products")
       .update(productRow)
       .eq("id", id);
     if (error) return { error: error.message };
     productId = id;
   } else {
-    const { data, error } = await admin
+    const { data, error } = await supabase
       .from("products")
       .insert(productRow)
       .select("id")
@@ -119,9 +118,9 @@ export async function saveProductAction(
   }
 
   // images — replace-all
-  await admin.from("product_images").delete().eq("product_id", productId);
+  await supabase.from("product_images").delete().eq("product_id", productId);
   if (images.length > 0) {
-    const { error } = await admin.from("product_images").insert(
+    const { error } = await supabase.from("product_images").insert(
       images.map((img, i) => ({
         product_id: productId,
         storage_path: img.storage_path,
@@ -133,9 +132,9 @@ export async function saveProductAction(
   }
 
   // categories — replace-all
-  await admin.from("product_categories").delete().eq("product_id", productId);
+  await supabase.from("product_categories").delete().eq("product_id", productId);
   if (categoryIds.length > 0) {
-    const { error } = await admin
+    const { error } = await supabase
       .from("product_categories")
       .insert(
         categoryIds.map((categoryId) => ({
@@ -147,9 +146,9 @@ export async function saveProductAction(
   }
 
   // tags — replace-all (manual tags only)
-  await admin.from("product_tags").delete().eq("product_id", productId);
+  await supabase.from("product_tags").delete().eq("product_id", productId);
   if (tagIds.length > 0) {
-    const { error } = await admin
+    const { error } = await supabase
       .from("product_tags")
       .insert(
         tagIds.map((tagId) => ({ product_id: productId, tag_id: tagId })),
@@ -158,10 +157,10 @@ export async function saveProductAction(
   }
 
   // options — replace-all
-  await admin.from("product_options").delete().eq("product_id", productId);
+  await supabase.from("product_options").delete().eq("product_id", productId);
   const cleanOptions = options.filter((o) => o.title.trim().length > 0);
   if (cleanOptions.length > 0) {
-    const { error } = await admin.from("product_options").insert(
+    const { error } = await supabase.from("product_options").insert(
       cleanOptions.map((o) => ({
         product_id: productId,
         title: o.title.trim(),
@@ -190,8 +189,8 @@ export async function deleteProductAction(formData: FormData) {
   if (!(await requireAdmin())) return;
   const id = String(formData.get("id") ?? "");
   if (!id) return;
-  const admin = createAdminClient();
-  await admin.from("products").delete().eq("id", id);
+  const supabase = await createClient();
+  await supabase.from("products").delete().eq("id", id);
   revalidatePath("/admin/products");
   redirect("/admin/products");
 }
@@ -200,9 +199,9 @@ export async function duplicateProductAction(formData: FormData) {
   if (!(await requireAdmin())) return;
   const id = String(formData.get("id") ?? "");
   if (!id) return;
-  const admin = createAdminClient();
+  const supabase = await createClient();
 
-  const { data: source } = await admin
+  const { data: source } = await supabase
     .from("products")
     .select(
       "*, images:product_images(*), categories:product_categories(*), tags:product_tags(*), options:product_options(*)",
@@ -212,7 +211,7 @@ export async function duplicateProductAction(formData: FormData) {
   if (!source) return;
 
   const slug = `${slugifyFa(source.slug)}-کپی-${Date.now().toString(36)}`;
-  const { data: copy, error } = await admin
+  const { data: copy, error } = await supabase
     .from("products")
     .insert({
       title: `${source.title} (کپی)`,
@@ -234,7 +233,7 @@ export async function duplicateProductAction(formData: FormData) {
 
   const imgs = source.images ?? [];
   if (imgs.length) {
-    await admin.from("product_images").insert(
+    await supabase.from("product_images").insert(
       imgs.map(
         (i: {
           storage_path: string;
@@ -251,7 +250,7 @@ export async function duplicateProductAction(formData: FormData) {
   }
   const cats = source.categories ?? [];
   if (cats.length) {
-    await admin
+    await supabase
       .from("product_categories")
       .insert(
         cats.map((c: { category_id: string }) => ({
@@ -262,7 +261,7 @@ export async function duplicateProductAction(formData: FormData) {
   }
   const tags = source.tags ?? [];
   if (tags.length) {
-    await admin
+    await supabase
       .from("product_tags")
       .insert(
         tags.map((t: { tag_id: string }) => ({
@@ -273,7 +272,7 @@ export async function duplicateProductAction(formData: FormData) {
   }
   const opts = source.options ?? [];
   if (opts.length) {
-    await admin.from("product_options").insert(
+    await supabase.from("product_options").insert(
       opts.map(
         (o: {
           title: string;
@@ -320,9 +319,9 @@ export async function saveCategoryAction(formData: FormData) {
     ),
   };
   if (row.title.length < 2) return;
-  const admin = createAdminClient();
-  if (id) await admin.from("categories").update(row).eq("id", id);
-  else await admin.from("categories").insert(row);
+  const supabase = await createClient();
+  if (id) await supabase.from("categories").update(row).eq("id", id);
+  else await supabase.from("categories").insert(row);
   revalidatePath("/admin/categories");
   revalidatePath("/");
   redirect("/admin/categories");
@@ -332,8 +331,8 @@ export async function deleteCategoryAction(formData: FormData) {
   if (!(await requireAdmin())) return;
   const id = String(formData.get("id") ?? "");
   if (!id) return;
-  const admin = createAdminClient();
-  await admin.from("categories").delete().eq("id", id);
+  const supabase = await createClient();
+  await supabase.from("categories").delete().eq("id", id);
   revalidatePath("/admin/categories");
   redirect("/admin/categories");
 }
@@ -358,9 +357,9 @@ export async function saveTagAction(formData: FormData) {
     ),
   };
   if (row.title.length < 2) return;
-  const admin = createAdminClient();
-  if (id) await admin.from("tags").update(row).eq("id", id);
-  else await admin.from("tags").insert(row);
+  const supabase = await createClient();
+  if (id) await supabase.from("tags").update(row).eq("id", id);
+  else await supabase.from("tags").insert(row);
   revalidatePath("/admin/tags");
   revalidatePath("/");
   redirect("/admin/tags");
@@ -370,8 +369,8 @@ export async function deleteTagAction(formData: FormData) {
   if (!(await requireAdmin())) return;
   const id = String(formData.get("id") ?? "");
   if (!id) return;
-  const admin = createAdminClient();
-  await admin.from("tags").delete().eq("id", id);
+  const supabase = await createClient();
+  await supabase.from("tags").delete().eq("id", id);
   revalidatePath("/admin/tags");
   redirect("/admin/tags");
 }
@@ -385,8 +384,8 @@ export async function updateOrderStatusAction(formData: FormData) {
   const id = String(formData.get("id") ?? "");
   const status = String(formData.get("status") ?? "");
   if (!id || !status) return;
-  const admin = createAdminClient();
-  await admin.from("orders").update({ status }).eq("id", id);
+  const supabase = await createClient();
+  await supabase.from("orders").update({ status }).eq("id", id);
   revalidatePath(`/admin/orders/${id}`);
   revalidatePath("/admin/orders");
 }
@@ -396,8 +395,8 @@ export async function addOrderNoteAction(formData: FormData) {
   const id = String(formData.get("id") ?? "");
   const note = String(formData.get("note") ?? "").trim();
   if (!id || !note) return;
-  const admin = createAdminClient();
-  const { data } = await admin
+  const supabase = await createClient();
+  const { data } = await supabase
     .from("orders")
     .select("internal_notes")
     .eq("id", id)
@@ -409,7 +408,7 @@ export async function addOrderNoteAction(formData: FormData) {
     timeStyle: "short",
   }).format(new Date());
   const updated = `${existing ? existing + "\n\n" : ""}📌 ${stamp}\n${note}`;
-  await admin.from("orders").update({ internal_notes: updated }).eq("id", id);
+  await supabase.from("orders").update({ internal_notes: updated }).eq("id", id);
   revalidatePath(`/admin/orders/${id}`);
 }
 
@@ -419,7 +418,7 @@ export async function addOrderNoteAction(formData: FormData) {
 
 export async function updateSettingsAction(formData: FormData) {
   if (!(await requireAdmin())) return;
-  const admin = createAdminClient();
+  const supabase = await createClient();
   const entries = [
     {
       key: "new_product_days",
@@ -438,7 +437,7 @@ export async function updateSettingsAction(formData: FormData) {
       value: String(formData.get("announcement") ?? "").trim(),
     },
   ];
-  await admin.from("store_settings").upsert(entries, { onConflict: "key" });
+  await supabase.from("store_settings").upsert(entries, { onConflict: "key" });
   revalidatePath("/");
   revalidatePath("/admin/settings");
   redirect("/admin/settings?saved=1");
@@ -477,20 +476,20 @@ export async function saveBlogPostAction(
     is_published: formData.get("is_published") === "on",
   };
 
-  const admin = createAdminClient();
+  const supabase = await createClient();
   let previousSlug: string | null = null;
 
   if (id) {
-    const { data: existing } = await admin
+    const { data: existing } = await supabase
       .from("blog_posts")
       .select("slug")
       .eq("id", id)
       .maybeSingle();
     previousSlug = existing?.slug ?? null;
-    const { error } = await admin.from("blog_posts").update(row).eq("id", id);
+    const { error } = await supabase.from("blog_posts").update(row).eq("id", id);
     if (error) return { error: error.message };
   } else {
-    const { error } = await admin.from("blog_posts").insert(row);
+    const { error } = await supabase.from("blog_posts").insert(row);
     if (error) return { error: error.message };
   }
 
@@ -507,13 +506,13 @@ export async function deleteBlogPostAction(formData: FormData) {
   if (!(await requireAdmin())) return;
   const id = String(formData.get("id") ?? "");
   if (!id) return;
-  const admin = createAdminClient();
-  const { data } = await admin
+  const supabase = await createClient();
+  const { data } = await supabase
     .from("blog_posts")
     .select("slug")
     .eq("id", id)
     .maybeSingle();
-  await admin.from("blog_posts").delete().eq("id", id);
+  await supabase.from("blog_posts").delete().eq("id", id);
   if (data?.slug) revalidatePath(`/blog/${data.slug}`);
   revalidatePath("/blog");
   revalidatePath("/admin/blog");
@@ -554,9 +553,9 @@ export async function saveCustomArrangementAction(formData: FormData) {
     is_active: formData.get("is_active") === "on",
   };
 
-  const admin = createAdminClient();
-  if (id) await admin.from("custom_arrangements").update(row).eq("id", id);
-  else await admin.from("custom_arrangements").insert(row);
+  const supabase = await createClient();
+  if (id) await supabase.from("custom_arrangements").update(row).eq("id", id);
+  else await supabase.from("custom_arrangements").insert(row);
 
   revalidatePath("/custom");
   revalidatePath("/admin/custom");
@@ -567,8 +566,8 @@ export async function deleteCustomArrangementAction(formData: FormData) {
   if (!(await requireAdmin())) return;
   const id = String(formData.get("id") ?? "");
   if (!id) return;
-  const admin = createAdminClient();
-  await admin.from("custom_arrangements").delete().eq("id", id);
+  const supabase = await createClient();
+  await supabase.from("custom_arrangements").delete().eq("id", id);
   revalidatePath("/custom");
   revalidatePath("/admin/custom");
   redirect("/admin/custom");
@@ -603,9 +602,9 @@ export async function saveCustomFlowerAction(formData: FormData) {
     is_active: formData.get("is_active") === "on",
   };
 
-  const admin = createAdminClient();
-  if (id) await admin.from("custom_flowers").update(row).eq("id", id);
-  else await admin.from("custom_flowers").insert(row);
+  const supabase = await createClient();
+  if (id) await supabase.from("custom_flowers").update(row).eq("id", id);
+  else await supabase.from("custom_flowers").insert(row);
 
   revalidatePath("/custom");
   revalidatePath("/admin/custom");
@@ -616,8 +615,8 @@ export async function deleteCustomFlowerAction(formData: FormData) {
   if (!(await requireAdmin())) return;
   const id = String(formData.get("id") ?? "");
   if (!id) return;
-  const admin = createAdminClient();
-  await admin.from("custom_flowers").delete().eq("id", id);
+  const supabase = await createClient();
+  await supabase.from("custom_flowers").delete().eq("id", id);
   revalidatePath("/custom");
   revalidatePath("/admin/custom");
   redirect("/admin/custom");
@@ -632,8 +631,8 @@ export async function toggleContactMessageReadAction(formData: FormData) {
   const id = String(formData.get("id") ?? "");
   if (!id) return;
   const read = formData.get("read") === "1";
-  const admin = createAdminClient();
-  await admin.from("contact_messages").update({ is_read: read }).eq("id", id);
+  const supabase = await createClient();
+  await supabase.from("contact_messages").update({ is_read: read }).eq("id", id);
   revalidatePath("/admin/messages");
 }
 
@@ -641,8 +640,8 @@ export async function deleteContactMessageAction(formData: FormData) {
   if (!(await requireAdmin())) return;
   const id = String(formData.get("id") ?? "");
   if (!id) return;
-  const admin = createAdminClient();
-  await admin.from("contact_messages").delete().eq("id", id);
+  const supabase = await createClient();
+  await supabase.from("contact_messages").delete().eq("id", id);
   revalidatePath("/admin/messages");
 }
 
@@ -650,7 +649,7 @@ export async function deleteNewsletterSubscriberAction(formData: FormData) {
   if (!(await requireAdmin())) return;
   const email = String(formData.get("email") ?? "").trim();
   if (!email) return;
-  const admin = createAdminClient();
-  await admin.from("newsletter_subscribers").delete().eq("email", email);
+  const supabase = await createClient();
+  await supabase.from("newsletter_subscribers").delete().eq("email", email);
   revalidatePath("/admin/messages");
 }

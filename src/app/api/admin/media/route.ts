@@ -1,17 +1,26 @@
 import { NextResponse } from "next/server";
-import { createAdminClient } from "@/lib/supabase/admin";
-import { isAdmin } from "@/lib/supabase/server";
+import {
+  createClient,
+  getSupabaseEnv,
+  isAdmin,
+} from "@/lib/supabase/server";
 
 const BUCKET = "media";
 const MAX_SIZE = 20 * 1024 * 1024; // 20MB
+
+/** Public URL must use the browser-facing host, not the internal Docker one. */
+function publicFileUrl(name: string): string {
+  const { publicUrl } = getSupabaseEnv();
+  return encodeURI(`${publicUrl}/storage/v1/object/public/${BUCKET}/${name}`);
+}
 
 /** List files in the media bucket (admin only). */
 export async function GET() {
   if (!(await isAdmin()))
     return NextResponse.json({ error: "UNAUTHORIZED" }, { status: 401 });
   try {
-    const admin = createAdminClient();
-    const { data, error } = await admin.storage.from(BUCKET).list("", {
+    const supabase = await createClient();
+    const { data, error } = await supabase.storage.from(BUCKET).list("", {
       limit: 500,
       sortBy: { column: "created_at", order: "desc" },
     });
@@ -19,8 +28,7 @@ export async function GET() {
       return NextResponse.json({ error: error.message }, { status: 500 });
     const files = (data ?? []).map((f) => {
       const path = `${BUCKET}/${f.name}`;
-      const { data: pub } = admin.storage.from(BUCKET).getPublicUrl(f.name);
-      return { name: f.name, path, url: pub.publicUrl };
+      return { name: f.name, path, url: publicFileUrl(f.name) };
     });
     return NextResponse.json({ files });
   } catch (e) {
@@ -44,8 +52,8 @@ export async function POST(request: Request) {
 
   const safeName = `${Date.now()}-${file.name.replace(/[^\w.\-]/g, "-")}`;
   try {
-    const admin = createAdminClient();
-    const { error } = await admin.storage
+    const supabase = await createClient();
+    const { error } = await supabase.storage
       .from(BUCKET)
       .upload(safeName, Buffer.from(await file.arrayBuffer()), {
         contentType: file.type,
@@ -54,11 +62,10 @@ export async function POST(request: Request) {
     if (error)
       return NextResponse.json({ error: error.message }, { status: 500 });
 
-    const { data: pub } = admin.storage.from(BUCKET).getPublicUrl(safeName);
     return NextResponse.json({
       name: safeName,
       path: `${BUCKET}/${safeName}`,
-      url: pub.publicUrl,
+      url: publicFileUrl(safeName),
     });
   } catch (e) {
     return NextResponse.json({ error: String(e) }, { status: 500 });
@@ -75,8 +82,8 @@ export async function DELETE(request: Request) {
     return NextResponse.json({ error: "INVALID_NAME" }, { status: 400 });
   }
   try {
-    const admin = createAdminClient();
-    const { error } = await admin.storage.from(BUCKET).remove([name]);
+    const supabase = await createClient();
+    const { error } = await supabase.storage.from(BUCKET).remove([name]);
     if (error)
       return NextResponse.json({ error: error.message }, { status: 500 });
     return NextResponse.json({ ok: true });

@@ -15,6 +15,16 @@ export const SITE = {
   telegram: "https://t.me/goleghashang",
 } as const;
 
+/** Author credits, shown in the browser console and on the “not WordPress” pages. */
+export const DEVELOPER = {
+  name: "Ashkan Sadeghi",
+  nameFa: "اشکان صادقی",
+  organization: "Kourosh Pars",
+  github: "https://github.com/Epic2077",
+  email: "epic.2077.uni@gmail.com",
+  portfolio: "https://portfolio-ashkan.vercel.app/",
+} as const;
+
 export const NAV_ITEMS = [
   { title: "صفحه اصلی", href: "/" },
   { title: "محصولات", href: "/products" },

@@ -5,6 +5,7 @@ import { Providers } from "@/components/providers";
 import { Header } from "@/components/storefront/header";
 import { Footer } from "@/components/storefront/footer";
 import { CartDrawer } from "@/components/storefront/cart-drawer";
+import { DevConsole } from "@/components/dev-console";
 import { SITE } from "@/lib/constants";
 
 const vazirmatn = localFont({
@@ -70,6 +71,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
           <main>{children}</main>
           <Footer />
           <CartDrawer />
+          <DevConsole />
         </Providers>
       </body>
     </html>
