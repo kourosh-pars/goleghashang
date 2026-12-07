@@ -34,6 +34,7 @@ yarn-error.log*
 .env*
 !.env.example
 !docker/.env.example
+docker/.env
 
 # self-hosted docker volumes
 docker/volumes/
