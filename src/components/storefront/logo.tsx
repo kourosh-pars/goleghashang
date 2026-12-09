@@ -15,14 +15,16 @@ export function Logo({
       className={cn("group inline-flex items-center gap-2.5", className)}
       aria-label="گل قشنگ — صفحه اصلی"
     >
-      <span className="relative grid h-11 w-11 place-items-center overflow-hidden rounded-full bg-ivory shadow-card ring-1 ring-rose/40 transition-transform duration-500 group-hover:rotate-12">
-        <Image
-          src="/logo.svg"
-          alt=""
-          width={40}
-          height={40}
-          className="h-9 w-9"
-        />
+      <span className="relative block h-11 w-11 shrink-0 overflow-hidden rounded-xl bg-plum shadow-card ring-1 ring-gold/40 transition-transform duration-500 group-hover:rotate-3">
+        <span className="absolute inset-x-0 top-1/2 aspect-[3/1] -translate-y-1/2">
+          <Image
+            src="/logo/logo.png"
+            alt=""
+            fill
+            sizes="44px"
+            className="object-cover object-top"
+          />
+        </span>
       </span>
       <span className="flex flex-col leading-none">
         <span

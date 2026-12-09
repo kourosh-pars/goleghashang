@@ -49,7 +49,7 @@ export const metadata: Metadata = {
     description: SITE.description,
   },
   icons: {
-    icon: [{ url: "/logo.svg", type: "image/svg+xml" }],
+    icon: [{ url: "/logo/logo.png", type: "image/png" }],
   },
 };
 
