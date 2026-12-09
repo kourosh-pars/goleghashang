@@ -653,3 +653,78 @@ export async function deleteNewsletterSubscriberAction(formData: FormData) {
   await supabase.from("newsletter_subscribers").delete().eq("email", email);
   revalidatePath("/admin/messages");
 }
+
+export async function saveFlowerSubscriptionPlanAction(
+  prev: AdminActionState,
+  formData: FormData,
+): Promise<AdminActionState> {
+  void prev;
+  if (!(await requireAdmin())) return { error: "دسترسی غیرمجاز." };
+
+  const id = String(formData.get("id") ?? "").trim();
+  const title = String(formData.get("title") ?? "").trim();
+  const slug =
+    String(formData.get("slug") ?? "").trim() ||
+    slugifyFa(title) ||
+    slugifyFa(`${title}-${Date.now()}`);
+  const description = String(formData.get("description") ?? "").trim();
+  const price = Number(formData.get("price") ?? 0);
+  const displayOrder = Number(formData.get("display_order") ?? 0);
+  const benefits = String(formData.get("benefits") ?? "")
+    .split(/\r?\n/)
+    .map((item) => item.trim())
+    .filter(Boolean);
+
+  if (title.length < 2) return { error: "نام طرح را وارد کنید." };
+  if (!slug) return { error: "نشانی طرح معتبر نیست." };
+  if (description.length < 5)
+    return { error: "توضیحات طرح را کامل وارد کنید." };
+  if (!Number.isSafeInteger(price) || price < 1)
+    return { error: "مبلغ چهار هفته باید عددی معتبر و بیشتر از صفر باشد." };
+  if (!Number.isSafeInteger(displayOrder) || displayOrder < 0)
+    return { error: "ترتیب نمایش معتبر نیست." };
+
+  const supabase = await createClient();
+  const plan = {
+    title,
+    slug,
+    description,
+    benefits,
+    image_path: String(formData.get("image_path") ?? "").trim() || null,
+    price,
+    display_order: displayOrder,
+    is_published: formData.get("is_published") === "on",
+    updated_at: new Date().toISOString(),
+  };
+
+  const result = id
+    ? await supabase
+        .from("flower_subscription_plans")
+        .update(plan)
+        .eq("id", id)
+    : await supabase.from("flower_subscription_plans").insert(plan);
+  if (result.error) return { error: result.error.message };
+
+  revalidatePath("/");
+  revalidatePath("/subscriptions");
+  revalidatePath("/admin/subscriptions");
+  redirect("/admin/subscriptions?saved=1");
+}
+
+export async function deleteFlowerSubscriptionPlanAction(formData: FormData) {
+  if (!(await requireAdmin())) throw new Error("دسترسی غیرمجاز است.");
+  const id = String(formData.get("id") ?? "").trim();
+  if (!id) throw new Error("شناسه‌ی طرح اشتراک ارسال نشده است.");
+
+  const supabase = await createClient();
+  const { error } = await supabase
+    .from("flower_subscription_plans")
+    .delete()
+    .eq("id", id);
+  if (error) throw new Error(`حذف طرح اشتراک ناموفق بود: ${error.message}`);
+
+  revalidatePath("/");
+  revalidatePath("/subscriptions");
+  revalidatePath("/admin/subscriptions");
+  redirect("/admin/subscriptions");
+}

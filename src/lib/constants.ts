@@ -28,6 +28,7 @@ export const DEVELOPER = {
 export const NAV_ITEMS = [
   { title: "صفحه اصلی", href: "/" },
   { title: "محصولات", href: "/products" },
+  { title: "اشتراک گل هفتگی", href: "/subscriptions" },
   { title: "گل سفارشی", href: "/custom" },
   { title: "تماس با ما", href: "/contact" },
   { title: "درباره ما", href: "/about" },

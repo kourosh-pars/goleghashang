@@ -63,10 +63,10 @@ docker compose -f docker/docker-compose.yml exec -T -e PGPASSWORD=$POSTGRES_PASS
 > مقداردهی اولیه دیتابیس حدود یک دقیقه طول می‌کشد؛ کافی است `docker compose up -d`
 > را یک بار دیگر اجرا کنید.
 
-> اگر روی یک نصب موجود به‌روزرسانی می‌کنید (volume دیتابیس از قبل ساخته شده)، مهاجرت‌ها
-> خودکار اجرا نمی‌شوند؛ فایل `supabase/migrations/00002_custom_builder.sql` را یک‌بار روی
-> دیتابیس اجرا کنید و سپس `notify pgrst, 'reload schema';` بزنید تا استودیوی گل اختصاصی
-> فعال شود.
+> اگر روی یک نصب موجود به‌روزرسانی می‌کنید (volume دیتابیس از قبل ساخته شده)، مایگریشن‌های
+> جدید خودکار اجرا نمی‌شوند؛ فایل‌های لازم از `supabase/migrations` را به‌ترتیب روی دیتابیس
+> اجرا کنید و سپس `notify pgrst, 'reload schema';` بزنید. برای اشتراک گل هفتگی، مایگریشن
+> `00005_flower_subscriptions.sql` و سپس `00006_flower_subscription_four_weeks.sql` را اجرا کنید.
 
 پس از راه‌اندازی:
 

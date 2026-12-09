@@ -163,6 +163,20 @@ export interface BlogPostRow {
   created_at: string;
 }
 
+export interface FlowerSubscriptionPlanRow {
+  id: string;
+  title: string;
+  slug: string;
+  description: string;
+  benefits: string[];
+  image_path: string | null;
+  price: number;
+  display_order: number;
+  is_published: boolean;
+  created_at: string;
+  updated_at: string;
+}
+
 /** Product joined with its relations, as returned by the catalog queries. */
 export interface ProductWithMeta extends ProductRow {
   images: ProductImageRow[];

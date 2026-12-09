@@ -5,12 +5,14 @@ import { StorySection } from "@/components/storefront/story-section";
 import { CustomBuilderCta } from "@/components/storefront/custom-builder-cta";
 import { OccasionsSection } from "@/components/storefront/occasions-section";
 import { Newsletter } from "@/components/storefront/newsletter";
+import { SubscriptionCta } from "@/components/storefront/subscription-cta";
 import { safeGet, DataUnavailable } from "@/components/data-unavailable";
 import {
   fetchAllProducts,
   getBestSellerCounts,
   getCategories,
   getStoreSettings,
+  getFlowerSubscriptionPlans,
   selectNewArrivals,
 } from "@/lib/queries";
 import type { Metadata } from "next";
@@ -22,12 +24,14 @@ export const metadata: Metadata = {
 };
 
 export default async function HomePage() {
-  const [productsRes, bestRes, categoriesRes, settingsRes] = await Promise.all([
-    safeGet(() => fetchAllProducts()),
-    safeGet(() => getBestSellerCounts()),
-    safeGet(() => getCategories()),
-    safeGet(() => getStoreSettings()),
-  ]);
+  const [productsRes, bestRes, categoriesRes, settingsRes, subscriptionsRes] =
+    await Promise.all([
+      safeGet(() => fetchAllProducts()),
+      safeGet(() => getBestSellerCounts()),
+      safeGet(() => getCategories()),
+      safeGet(() => getStoreSettings()),
+      safeGet(() => getFlowerSubscriptionPlans()),
+    ]);
 
   if (productsRes.error) {
     return (
@@ -71,6 +75,8 @@ export default async function HomePage() {
   return (
     <>
       <Hero />
+      <SubscriptionCta plans={subscriptionsRes.data ?? []} />
+
       <CategoriesSection categories={flowerCategories} />
       <ProductShelf
         eyebrow="محبوب‌ترین‌ها"

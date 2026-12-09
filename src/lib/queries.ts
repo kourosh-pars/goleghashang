@@ -8,6 +8,7 @@ import type {
   CustomBuilderCatalog,
   CustomFlowerRow,
   CustomerRow,
+  FlowerSubscriptionPlanRow,
   OrderItemRow,
   OrderRow,
   OrderWithItems,
@@ -466,6 +467,36 @@ export async function getBlogPostBySlug(
     .eq("is_published", true)
     .maybeSingle();
   return (data as BlogPostRow) ?? null;
+}
+
+/* ------------------------------------------------------------------ */
+/*  Weekly flower subscriptions                                        */
+/* ------------------------------------------------------------------ */
+
+export async function getFlowerSubscriptionPlans(): Promise<FlowerSubscriptionPlanRow[]> {
+  const supabase = await createClient();
+  const { data, error } = await supabase
+    .from("flower_subscription_plans")
+    .select("*")
+    .eq("is_published", true)
+    .order("display_order", { ascending: true })
+    .order("created_at", { ascending: false });
+  if (error) throw new Error(`اشتراک‌های گل بارگذاری نشدند: ${error.message}`);
+  return (data ?? []) as FlowerSubscriptionPlanRow[];
+}
+
+export async function getFlowerSubscriptionPlanBySlug(
+  slug: string,
+): Promise<FlowerSubscriptionPlanRow | null> {
+  const supabase = await createClient();
+  const { data, error } = await supabase
+    .from("flower_subscription_plans")
+    .select("*")
+    .eq("slug", slug)
+    .eq("is_published", true)
+    .maybeSingle();
+  if (error) throw new Error(`طرح اشتراک بارگذاری نشد: ${error.message}`);
+  return (data as FlowerSubscriptionPlanRow) ?? null;
 }
 
 export type { OrderRow, OrderItemRow };

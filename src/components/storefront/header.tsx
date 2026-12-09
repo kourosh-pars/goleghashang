@@ -51,6 +51,7 @@ export async function Header() {
           >
             <NavLink href="/">صفحه اصلی</NavLink>
             <MegaMenu label="محصولات" groups={groups} />
+            <NavLink href="/subscriptions">اشتراک گل هفتگی</NavLink>
             <NavLink href="/custom">گل سفارشی</NavLink>
             <NavLink href="/contact">تماس با ما</NavLink>
             <NavLink href="/about">درباره ما</NavLink>

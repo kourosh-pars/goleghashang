@@ -47,6 +47,8 @@ services:
       # as supabase_admin AFTER roles/schemas are bootstrapped.
       - ../supabase/migrations/00001_init.sql:/docker-entrypoint-initdb.d/migrations/0001_goleghashang_init.sql
       - ../supabase/migrations/00002_custom_builder.sql:/docker-entrypoint-initdb.d/migrations/0002_goleghashang_custom.sql
+      - ../supabase/migrations/00005_flower_subscriptions.sql:/docker-entrypoint-initdb.d/migrations/0005_goleghashang_flower_subscriptions.sql
+      - ../supabase/migrations/00006_flower_subscription_four_weeks.sql:/docker-entrypoint-initdb.d/migrations/0006_goleghashang_flower_subscription_four_weeks.sql
       # Set service-role passwords from POSTGRES_PASSWORD (official pattern).
       - ./roles.sql:/docker-entrypoint-initdb.d/init-scripts/99-roles.sql
       - ../supabase/seed.sql:/seed/seed.sql
