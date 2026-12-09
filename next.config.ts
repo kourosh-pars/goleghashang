@@ -24,7 +24,7 @@ function supabaseImagePatterns(): RemotePattern[] {
 }
 
 const nextConfig: NextConfig = {
-  output: "standalone",
+  // output: "standalone",
   // Cache Components / partial prefetching are not used in this project
   // (DB-driven storefront reads happen at request time); keep the classic
   // dynamic model with prerendered static pages where possible.
@@ -32,7 +32,11 @@ const nextConfig: NextConfig = {
   // Classic WordPress probe paths land on the “not WordPress” page.
   async redirects() {
     return [
-      { source: "/wp-admin/:path+", destination: "/wp-admin", permanent: false },
+      {
+        source: "/wp-admin/:path+",
+        destination: "/wp-admin",
+        permanent: false,
+      },
       { source: "/wp-login.php", destination: "/wp-login", permanent: false },
       { source: "/wp-config.php", destination: "/wp-config", permanent: false },
     ];
