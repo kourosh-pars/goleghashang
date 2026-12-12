@@ -69,7 +69,10 @@ export async function proxy(request: NextRequest) {
     if (profile?.role === "admin") return response;
   }
 
-  const redirectResponse = NextResponse.redirect(new URL("/soon", request.url));
+  const destination = pathname === "/" ? "/subscriptions" : "/soon";
+  const redirectResponse = NextResponse.redirect(
+    new URL(destination, request.url),
+  );
   response.cookies.getAll().forEach((cookie) =>
     redirectResponse.cookies.set(cookie),
   );
