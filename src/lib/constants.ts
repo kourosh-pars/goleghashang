@@ -6,10 +6,10 @@ export const SITE = {
   tagline: "بوتیک آنلاین گل و گیاه",
   description:
     "گل قشنگ؛ بوتیک آنلاین گل و گیاه. دسته‌گل، باکس گل، گل ارکیده و گیاهان آپارتمانی با طراحی هنری و ارسال سریع در سراسر شهر.",
-  phone: "021-91001234",
+  phone: "09177246355",
   mobile: "0912-345-6789",
   email: "hello@goleghashang.ir",
-  address: "تهران، خیابان ولیعصر، کوچه گل‌ها، پلاک ۱۲",
+  address: "شیراز، خیابان قصردشت تقاطع عفیف آباد",
   instagram: "https://instagram.com/goleghashang",
   whatsapp: "https://wa.me/989123456789",
   telegram: "https://t.me/goleghashang",

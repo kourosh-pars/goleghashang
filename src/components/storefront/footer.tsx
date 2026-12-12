@@ -163,7 +163,7 @@ export async function Footer() {
                   <rect x="3" y="5" width="18" height="14" rx="2.5" />
                   <path d="m3 7 9 6 9-6" />
                 </svg>
-                <span dir="ltr">{SITE.email}</span>
+                {/* <span dir="ltr">{SITE.email}</span> */}
               </li>
             </ul>
 
