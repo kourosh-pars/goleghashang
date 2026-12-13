@@ -8,11 +8,11 @@ export const SITE = {
     "گل قشنگ؛ بوتیک آنلاین گل و گیاه. دسته‌گل، باکس گل، گل ارکیده و گیاهان آپارتمانی با طراحی هنری و ارسال سریع در سراسر شهر.",
   phone: "09177246355",
   mobile: "0912-345-6789",
-  email: "hello@goleghashang.ir",
+  email: "",
   address: "شیراز، خیابان قصردشت تقاطع عفیف آباد",
-  instagram: "https://instagram.com/goleghashang",
-  whatsapp: "https://wa.me/989123456789",
-  telegram: "https://t.me/goleghashang",
+  instagram: "",
+  whatsapp: "",
+  telegram: "",
 } as const;
 
 /** Author credits, shown in the browser console and on the “not WordPress” pages. */
