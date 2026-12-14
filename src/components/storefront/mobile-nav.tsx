@@ -27,24 +27,13 @@ export function MobileNav({ groups }: { groups: MenuGroup[] }) {
   }
 
   useEffect(() => {
-    const html = document.documentElement;
-    const body = document.body;
-
-    if (open) {
-      html.style.overflow = "hidden";
-      body.style.overflow = "hidden";
-    } else {
-      html.style.overflow = "";
-      body.style.overflow = "";
-    }
-
+    document.body.style.overflow = open ? "hidden" : "";
     const onKey = (e: KeyboardEvent) => {
       if (e.key === "Escape") setOpen(false);
     };
     window.addEventListener("keydown", onKey);
     return () => {
-      html.style.overflow = "";
-      body.style.overflow = "";
+      document.body.style.overflow = "";
       window.removeEventListener("keydown", onKey);
     };
   }, [open]);
@@ -56,7 +45,7 @@ export function MobileNav({ groups }: { groups: MenuGroup[] }) {
         onClick={() => setOpen(true)}
         aria-label="باز کردن منو"
         aria-expanded={open}
-        className="grid h-11 w-11 shrink-0 place-items-center rounded-full border border-line bg-white/80 text-plum transition-colors hover:border-gold lg:hidden"
+        className="grid h-11 w-11 place-items-center rounded-full border border-line bg-white/80 text-plum transition-colors hover:border-gold lg:hidden"
       >
         <svg
           aria-hidden="true"
@@ -79,16 +68,16 @@ export function MobileNav({ groups }: { groups: MenuGroup[] }) {
         aria-hidden="true"
       />
 
-      {/* drawer (RTL: end-0 slides in from -translate-x-full; for LTR change to translate-x-full) */}
+      {/* drawer */}
       <aside
         role="dialog"
         aria-modal="true"
         aria-label="منوی موبایل"
-        className={`fixed inset-y-0 end-0 z-[70] flex h-dvh w-[85%] max-w-sm flex-col bg-ivory shadow-lift transition-transform duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] lg:hidden ${
-          open ? "translate-x-0" : "-translate-x-full"
+        className={`fixed inset-y-0 end-0 z-[70] flex w-[85%] max-w-sm flex-col bg-ivory shadow-lift transition-transform duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] lg:hidden ${
+          open ? "translate-x-0" : "translate-x-full"
         }`}
       >
-        <div className="flex shrink-0 items-center justify-between border-b border-line px-5 py-4">
+        <div className="flex items-center justify-between border-b border-line px-5 py-4">
           <span className="text-base font-extrabold text-plum">گل قشنگ</span>
           <button
             type="button"
@@ -111,7 +100,7 @@ export function MobileNav({ groups }: { groups: MenuGroup[] }) {
 
         <nav
           aria-label="ناوبری موبایل"
-          className="min-h-0 flex-1 overflow-y-auto px-3 py-4"
+          className="flex-1 overflow-y-auto px-3 py-4"
         >
           <ul className="space-y-1">
             <li>
@@ -205,7 +194,7 @@ export function MobileNav({ groups }: { groups: MenuGroup[] }) {
           </ul>
         </nav>
 
-        <div className="shrink-0 border-t border-line p-4">
+        <div className="border-t border-line p-4">
           <Link
             href="/contact#consult"
             className="flex h-12 w-full items-center justify-center rounded-full bg-gold text-sm font-bold text-plum-deep shadow-card transition-colors hover:bg-gold-deep hover:text-ivory"
