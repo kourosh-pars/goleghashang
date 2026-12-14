@@ -11,7 +11,9 @@ export function SubscriptionPlans({
   if (plans.length === 0) {
     return (
       <div className="rounded-3xl border border-dashed border-line bg-white/70 px-6 py-14 text-center">
-        <span className="text-3xl" aria-hidden="true">🌿</span>
+        <span className="text-3xl" aria-hidden="true">
+          🌿
+        </span>
         <p className="mt-4 text-sm font-bold text-plum">
           طرح‌های اشتراک به‌زودی معرفی می‌شوند
         </p>
@@ -35,7 +37,7 @@ export function SubscriptionPlans({
           key={plan.id}
           className="group overflow-hidden rounded-[1.7rem] border border-line bg-white shadow-card transition-shadow hover:shadow-lift"
         >
-          <div className="relative aspect-[16/10] overflow-hidden bg-cream">
+          <div className="relative aspect-[16/16] overflow-hidden bg-cream">
             <Image
               src={resolveImageUrl(plan.image_path)}
               alt={plan.title}
@@ -78,6 +80,7 @@ export function SubscriptionPlans({
               </div>
               <Link
                 href={`/subscriptions/checkout/${plan.slug}`}
+                // href={`/contact`}
                 className="inline-flex h-11 shrink-0 items-center rounded-full bg-plum px-5 text-xs font-bold text-ivory transition-colors hover:bg-wine"
               >
                 انتخاب طرح
