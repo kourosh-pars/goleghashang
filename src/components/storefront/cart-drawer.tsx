@@ -29,12 +29,15 @@ export function CartDrawer() {
         onClick={closeCart}
         aria-hidden="true"
       />
+      {/* RTL: `end-0` is the left edge, so the drawer hides with `-translate-x-full`. */}
       <aside
         role="dialog"
-        aria-modal="true"
+        aria-modal={isOpen}
         aria-label="سبد خرید"
-        className={`fixed inset-y-0 end-0 z-[85] flex w-[92%] max-w-md flex-col bg-ivory shadow-lift transition-transform duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] ${
-          isOpen ? "translate-x-0" : "-translate-x-full"
+        aria-hidden={!isOpen}
+        inert={!isOpen}
+        className={`fixed inset-y-0 end-0 z-[85] flex h-dvh w-[92%] max-w-md flex-col bg-ivory shadow-lift transition-transform duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] ${
+          isOpen ? "translate-x-0" : "pointer-events-none -translate-x-full"
         }`}
       >
         <header className="flex items-center justify-between border-b border-line px-5 py-4">

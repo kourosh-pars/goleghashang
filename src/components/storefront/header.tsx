@@ -22,27 +22,31 @@ export async function Header() {
   }));
 
   return (
-    <header className="sticky top-0 z-50">
+    <header className="sticky top-0 z-50 w-full max-w-full">
       {/* announcement bar */}
       {settings?.announcement ? (
         <div className="bg-plum text-rose-soft">
-          <div className="shell flex h-9 items-center justify-center gap-2 text-xs font-medium">
+          <div className="shell flex min-h-9 items-center justify-center gap-2 py-1.5 text-center text-xs font-medium">
             <svg
               aria-hidden="true"
-              className="h-3.5 w-3.5 text-gold"
+              className="h-3.5 w-3.5 shrink-0 text-gold"
               viewBox="0 0 16 16"
               fill="currentColor"
             >
               <path d="M8 0c1.3 3.2 4.8 4 8 8-3.2 4-4.8 4.8-8 8-3.2-3.2-4.8-4-8-8 3.2-4 4.8-4.8 8-8z" />
             </svg>
-            {settings.announcement}
+            <span className="min-w-0 truncate sm:whitespace-normal">
+              {settings.announcement}
+            </span>
           </div>
         </div>
       ) : null}
 
       <div className="border-b border-line/70 bg-ivory/90 backdrop-blur-lg">
-        <div className="shell flex h-[4.5rem] items-center justify-between gap-4">
-          <Logo />
+        <div className="shell flex h-[4.5rem] min-w-0 items-center justify-between gap-2 sm:gap-4">
+          <div className="min-w-0 shrink-0">
+            <Logo />
+          </div>
 
           {/* desktop nav */}
           <nav
@@ -58,7 +62,7 @@ export async function Header() {
             <NavLink href="/blog">قشنگ جان</NavLink>
           </nav>
 
-          <div className="flex items-center gap-3">
+          <div className="flex shrink-0 items-center gap-2 sm:gap-3">
             <Link
               href="/contact#consult"
               className="hidden h-11 items-center rounded-full bg-gold px-6 text-sm font-bold text-plum-deep shadow-card transition-all hover:-translate-y-px hover:bg-gold-deep hover:text-ivory hover:shadow-soft md:inline-flex"
@@ -125,7 +129,7 @@ function MegaMenu({ label, groups }: { label: string; groups: MenuGroup[] }) {
       </button>
 
       {/* panel */}
-      <div className="invisible absolute start-1/2 top-full z-50 w-[44rem] translate-x-1/2 translate-y-3 pt-3 opacity-0 transition-all duration-300 group-hover:visible group-hover:translate-y-0 group-hover:opacity-100 group-focus-within:visible group-focus-within:translate-y-0 group-focus-within:opacity-100 xl:w-[46rem]">
+      <div className="invisible absolute start-1/2 top-full z-50 w-[min(44rem,calc(100vw-2rem))] translate-x-1/2 translate-y-3 pt-3 opacity-0 transition-all duration-300 group-hover:visible group-hover:translate-y-0 group-hover:opacity-100 group-focus-within:visible group-focus-within:translate-y-0 group-focus-within:opacity-100 xl:w-[min(46rem,calc(100vw-2rem))]">
         <div className="overflow-hidden rounded-2xl border border-line bg-ivory shadow-lift">
           <div className="grid grid-cols-3 gap-px bg-line/60">
             {groups.map((g) => (
@@ -143,7 +147,7 @@ function MegaMenu({ label, groups }: { label: string; groups: MenuGroup[] }) {
                       >
                         <svg
                           aria-hidden="true"
-                          className="h-3 w-3 text-gold transition-transform duration-300 group-hover/item:-translate-x-0.5"
+                          className="h-3 w-3 shrink-0 text-gold transition-transform duration-300 group-hover/item:-translate-x-0.5"
                           viewBox="0 0 12 12"
                           fill="currentColor"
                         >
@@ -169,7 +173,7 @@ function MegaMenu({ label, groups }: { label: string; groups: MenuGroup[] }) {
                 {MEGA_MENU_SPECIAL.description}
               </span>
             </span>
-            <span className="grid h-9 w-9 place-items-center rounded-full bg-plum text-ivory transition-transform duration-300 group-hover/special:-translate-x-1">
+            <span className="grid h-9 w-9 shrink-0 place-items-center rounded-full bg-plum text-ivory transition-transform duration-300 group-hover/special:-translate-x-1">
               <svg
                 aria-hidden="true"
                 className="h-4 w-4 rotate-180"

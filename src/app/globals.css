@@ -54,6 +54,12 @@
 
 html {
   scroll-behavior: smooth;
+  /* Never allow horizontal panning/scrolling, including on mobile browsers
+     that handle body-only overflow clipping inconsistently. `clip` (unlike
+     `hidden`) doesn't create a scroll container, so `position: sticky` keeps
+     working. */
+  overflow-x: clip;
+  overscroll-behavior-x: none;
 }
 
 body {
@@ -62,7 +68,9 @@ body {
   font-family: var(--font-sans);
   -webkit-font-smoothing: antialiased;
   text-rendering: optimizeLegibility;
+  max-width: 100%;
   overflow-x: clip;
+  overscroll-behavior-x: none;
 }
 
 ::selection {
