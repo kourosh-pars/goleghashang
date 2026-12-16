@@ -2,7 +2,7 @@ import Link from "next/link";
 import { Logo } from "@/components/storefront/logo";
 import { safeGet } from "@/components/data-unavailable";
 import { getCategories } from "@/lib/queries";
-import { SITE } from "@/lib/constants";
+import { DEVELOPER, SITE } from "@/lib/constants";
 
 const QUICK_LINKS = [
   { title: "صفحه اصلی", href: "/" },
@@ -184,8 +184,14 @@ export async function Footer() {
       <div className="border-t border-rose/10">
         <div className="shell flex flex-col items-center justify-between gap-3 py-5 text-[11px] text-rose-soft/50 md:flex-row">
           <p>© {year} گل قشنگ — تمامی حقوق محفوظ است.</p>
-          <p className="flex items-center gap-1.5">
-            ساخته شده با <span className="text-rose">♥</span> و کمی گل
+          <p className="flex flex-wrap items-center justify-center gap-1.5">
+            ساخته شده با <span className="text-rose">♥</span> و کمی گل ·
+            <Link
+              href="/developer"
+              className="text-rose-soft/70 underline-offset-4 transition-colors hover:text-gold hover:underline"
+            >
+              توسعه‌دهنده: {DEVELOPER.nameFa}
+            </Link>
           </p>
         </div>
       </div>

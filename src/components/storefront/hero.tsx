@@ -78,7 +78,7 @@ export function Hero() {
               عزیزانت
               <svg
                 aria-hidden="true"
-                className="absolute -bottom-2 start-1/2 w-3/4 -translate-x-1/2 text-gold"
+                className="absolute -bottom-2 left-1/2 w-3/4 -translate-x-1/2 text-gold"
                 viewBox="0 0 120 8"
                 preserveAspectRatio="none"
               >

@@ -8,6 +8,8 @@ const PUBLIC_PATHS = [
   "/subscriptions",
   "/checkout",
   "/order",
+  "/developer",
+  "/dev",
 ];
 
 function isPublicPath(pathname: string) {
