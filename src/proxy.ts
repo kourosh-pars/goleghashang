@@ -75,9 +75,9 @@ export async function proxy(request: NextRequest) {
   const redirectResponse = NextResponse.redirect(
     new URL(destination, request.url),
   );
-  response.cookies.getAll().forEach((cookie) =>
-    redirectResponse.cookies.set(cookie),
-  );
+  response.cookies
+    .getAll()
+    .forEach((cookie) => redirectResponse.cookies.set(cookie));
   return redirectResponse;
 }
 

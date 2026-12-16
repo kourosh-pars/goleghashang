@@ -258,8 +258,7 @@ export function DeveloperProfile() {
                 </p>
                 <p className="ps-4">
                   name:{" "}
-                  <span className="text-sage">&quot;Ashkan Sadeghi&quot;</span>
-                  ,
+                  <span className="text-sage">&quot;Ashkan Sadeghi&quot;</span>,
                 </p>
                 <p className="ps-4">
                   role:{" "}
@@ -269,9 +268,8 @@ export function DeveloperProfile() {
                   ,
                 </p>
                 <p className="ps-4">
-                  stack: [
-                  <span className="text-sage">&quot;Next.js&quot;</span>,{" "}
-                  <span className="text-sage">&quot;TypeScript&quot;</span>,{" "}
+                  stack: [<span className="text-sage">&quot;Next.js&quot;</span>
+                  , <span className="text-sage">&quot;TypeScript&quot;</span>,{" "}
                   <span className="text-sage">&quot;Supabase&quot;</span>],
                 </p>
                 <p className="ps-4">
@@ -410,10 +408,7 @@ export function DeveloperProfile() {
                       key={f}
                       className="flex items-start gap-2 rounded-2xl border border-white/10 bg-white/5 px-4 py-3 text-xs leading-6 text-rose-soft/85"
                     >
-                      <span
-                        aria-hidden="true"
-                        className="mt-0.5 text-gold"
-                      >
+                      <span aria-hidden="true" className="mt-0.5 text-gold">
                         ✓
                       </span>
                       {f}
@@ -421,17 +416,21 @@ export function DeveloperProfile() {
                   ))}
                 </ul>
                 <div className="mt-5 flex flex-wrap gap-2">
-                  {["Next.js 16", "React 19", "TypeScript", "Tailwind CSS", "Supabase"].map(
-                    (t) => (
-                      <span
-                        key={t}
-                        dir="ltr"
-                        className="rounded-full border border-white/15 bg-white/5 px-3 py-1.5 font-mono text-[11px] text-rose-soft/80"
-                      >
-                        {t}
-                      </span>
-                    ),
-                  )}
+                  {[
+                    "Next.js 16",
+                    "React 19",
+                    "TypeScript",
+                    "Tailwind CSS",
+                    "Supabase",
+                  ].map((t) => (
+                    <span
+                      key={t}
+                      dir="ltr"
+                      className="rounded-full border border-white/15 bg-white/5 px-3 py-1.5 font-mono text-[11px] text-rose-soft/80"
+                    >
+                      {t}
+                    </span>
+                  ))}
                 </div>
               </div>
             </div>
@@ -504,8 +503,8 @@ export function DeveloperProfile() {
             </h2>
             <p className="mx-auto mt-4 max-w-xl text-sm leading-8 text-muted">
               کافی است یک ایمیل بزنی و بگویی چه ایده‌ای در سر داری؛ حتی اگر
-              جزئیاتش هنوز کامل نیست. با هم آن را تبدیل به یک برنامه روشن و
-              قابل اجرا می‌کنیم.
+              جزئیاتش هنوز کامل نیست. با هم آن را تبدیل به یک برنامه روشن و قابل
+              اجرا می‌کنیم.
             </p>
 
             <div className="mt-8 flex flex-wrap items-center justify-center gap-3">
