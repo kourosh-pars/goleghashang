@@ -3,26 +3,28 @@
 import Image from "next/image";
 import { useEffect, useRef, useState } from "react";
 import { PageHeader } from "@/components/admin/admin-ui";
-
-interface MediaFile {
-  name: string;
-  path: string;
-  url: string;
-}
+import {
+  fetchMediaList,
+  uploadMediaFile,
+  type UploadedMedia,
+} from "@/lib/media-client";
 
 export function MediaLibrary() {
-  const [files, setFiles] = useState<MediaFile[]>([]);
+  const [files, setFiles] = useState<UploadedMedia[]>([]);
   const [loading, setLoading] = useState(true);
   const [uploading, setUploading] = useState(false);
-  const [preview, setPreview] = useState<MediaFile | null>(null);
+  const [error, setError] = useState("");
+  const [preview, setPreview] = useState<UploadedMedia | null>(null);
   const [copied, setCopied] = useState(false);
   const inputRef = useRef<HTMLInputElement>(null);
 
   async function load() {
     try {
-      const res = await fetch("/api/admin/media");
-      const data = await res.json();
-      setFiles(Array.isArray(data.files) ? data.files : []);
+      setFiles(await fetchMediaList());
+    } catch (err) {
+      setError(
+        err instanceof Error ? err.message : "بارگذاری رسانه‌ها ناموفق بود.",
+      );
     } finally {
       setLoading(false);
     }
@@ -33,18 +35,26 @@ export function MediaLibrary() {
   }, []);
 
   async function upload(e: React.ChangeEvent<HTMLInputElement>) {
-    const file = e.target.files?.[0];
-    if (!file) return;
+    const selected = e.target.files ? Array.from(e.target.files) : [];
+    if (selected.length === 0) return;
     setUploading(true);
-    const fd = new FormData();
-    fd.append("file", file);
-    await fetch("/api/admin/media", { method: "POST", body: fd });
-    setUploading(false);
-    e.target.value = "";
-    load();
+    setError("");
+    try {
+      for (const file of selected) {
+        await uploadMediaFile(file);
+      }
+    } catch (err) {
+      setError(
+        err instanceof Error ? err.message : "بارگذاری تصویر ناموفق بود.",
+      );
+    } finally {
+      setUploading(false);
+      e.target.value = "";
+      await load();
+    }
   }
 
-  async function remove(f: MediaFile) {
+  async function remove(f: UploadedMedia) {
     await fetch(`/api/admin/media?name=${encodeURIComponent(f.name)}`, {
       method: "DELETE",
     });
@@ -81,6 +91,15 @@ export function MediaLibrary() {
         onChange={upload}
         className="hidden"
       />
+
+      {error ? (
+        <p
+          role="alert"
+          className="mb-5 rounded-2xl border border-danger/30 bg-danger/10 px-5 py-4 text-sm font-medium text-danger"
+        >
+          {error}
+        </p>
+      ) : null}
 
       {loading ? (
         <p className="py-20 text-center text-sm text-muted">در حال بارگذاری…</p>

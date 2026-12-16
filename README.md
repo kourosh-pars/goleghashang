@@ -148,11 +148,18 @@ node .next/standalone/server.js   # یا npm start
 ```nginx
 server {
   server_name goleghashang.ir;
+
+  # Allow image uploads from the admin panel (Nginx defaults to 1m, which
+  # rejects normal photos with an HTML 413 page — the app expects JSON).
+  client_max_body_size 25m;
+
   location / {
     proxy_pass http://127.0.0.1:3000;
     proxy_set_header Host $host;
     proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
     proxy_set_header X-Forwarded-Proto https;
+    proxy_read_timeout 120s;
+    proxy_send_timeout 120s;
   }
 }
 ```
@@ -187,8 +194,8 @@ Row Level Security روی همه جدول‌ها فعال است:
 - عموم فقط محصولات منتشرشده و دسته‌ها را می‌بینند.
 - فقط ادمین می‌تواند داده را تغییر دهد.
 - ثبت سفارش از طریق تابع امن `create_order` انجام می‌شود که قیمت‌ها را از دیتابیس می‌خواند. سفارش‌های استودیوی اختصاصی هم از طریق تابع `create_custom_order` ثبت
-می‌شوند و قیمت چیدمان را از روی `custom_arrangements` و `custom_flowers` محاسبه
-می‌کنند، نه از ورودی کاربر.
+  می‌شوند و قیمت چیدمان را از روی `custom_arrangements` و `custom_flowers` محاسبه
+  می‌کنند، نه از ورودی کاربر.
 
 ## 📁 ساختار پروژه
 

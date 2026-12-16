@@ -3,10 +3,14 @@ import { createServerClient } from "@supabase/ssr";
 import { cookies } from "next/headers";
 
 /** Fail fast (instead of hanging) when the Supabase gateway is unreachable. */
-function fetchWithTimeout(input: RequestInfo | URL, init?: RequestInit) {
-  const timeoutMs = Number(process.env.SUPABASE_FETCH_TIMEOUT_MS ?? 5000);
-  const signal = init?.signal ?? AbortSignal.timeout(timeoutMs);
-  return fetch(input, { ...init, signal });
+function makeFetchWithTimeout(timeoutMs: number) {
+  return function fetchWithTimeout(
+    input: RequestInfo | URL,
+    init?: RequestInit,
+  ) {
+    const signal = init?.signal ?? AbortSignal.timeout(timeoutMs);
+    return fetch(input, { ...init, signal });
+  };
 }
 
 export function getSupabaseEnv() {
@@ -19,23 +23,29 @@ export function getSupabaseEnv() {
     );
   }
   // Server-side URL (e.g. the Docker network alias) — defaults to the public one.
-  const internalUrl = (
-    process.env.SUPABASE_INTERNAL_URL || publicUrl
-  ).replace(/\/+$/, "");
+  const internalUrl = (process.env.SUPABASE_INTERNAL_URL || publicUrl).replace(
+    /\/+$/,
+    "",
+  );
   return { url: internalUrl, publicUrl, anonKey };
 }
 
 /**
  * Server-side Supabase client bound to the request cookies.
  * All usages are async because Next.js 16 request APIs are async.
+ *
+ * Pass `timeoutMs` to override the default fetch timeout (e.g. for file
+ * uploads, which can take much longer than a normal DB query).
  */
-export async function createClient() {
+export async function createClient(options?: { timeoutMs?: number }) {
   const { url, anonKey } = getSupabaseEnv();
   const cookieStore = await cookies();
+  const timeoutMs =
+    options?.timeoutMs ?? Number(process.env.SUPABASE_FETCH_TIMEOUT_MS ?? 5000);
 
   return createServerClient(url, anonKey, {
     global: {
-      fetch: fetchWithTimeout,
+      fetch: makeFetchWithTimeout(timeoutMs),
     },
     cookies: {
       getAll() {

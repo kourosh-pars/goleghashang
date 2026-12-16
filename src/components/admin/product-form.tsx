@@ -7,6 +7,11 @@ import { saveProductAction, type AdminActionState } from "@/actions/admin";
 import { Button } from "@/components/ui/button";
 import { Input, Label, Select, Textarea } from "@/components/ui/inputs";
 import { slugifyFa, resolveImageUrl } from "@/lib/utils";
+import {
+  fetchMediaList,
+  uploadMediaFile,
+  type UploadedMedia,
+} from "@/lib/media-client";
 import type { CategoryRow, TagRow, ProductWithMeta } from "@/lib/types";
 
 interface FormImage {
@@ -712,23 +717,28 @@ function MediaPicker({
   onClose: () => void;
   onPick: (path: string) => void;
 }) {
-  const [files, setFiles] = useState<
-    { name: string; url: string; path: string }[]
-  >([]);
+  const [files, setFiles] = useState<UploadedMedia[]>([]);
   const [loading, setLoading] = useState(true);
   const [uploading, setUploading] = useState(false);
+  const [error, setError] = useState("");
 
   useEffect(() => {
     let cancelled = false;
-    fetch("/api/admin/media")
-      .then((r) => r.json())
-      .then((d) => {
-        if (!cancelled) {
-          setFiles(Array.isArray(d.files) ? d.files : []);
-          setLoading(false);
-        }
+    fetchMediaList()
+      .then((list) => {
+        if (!cancelled) setFiles(list);
       })
-      .catch(() => !cancelled && setLoading(false));
+      .catch((err: unknown) => {
+        if (!cancelled)
+          setError(
+            err instanceof Error
+              ? err.message
+              : "بارگذاری رسانه‌ها ناموفق بود.",
+          );
+      })
+      .finally(() => {
+        if (!cancelled) setLoading(false);
+      });
     return () => {
       cancelled = true;
     };
@@ -738,18 +748,18 @@ function MediaPicker({
     const file = e.target.files?.[0];
     if (!file) return;
     setUploading(true);
-    const fd = new FormData();
-    fd.append("file", file);
-    const res = await fetch("/api/admin/media", { method: "POST", body: fd });
-    const data = await res.json();
-    if (data.path) {
-      setFiles((prev) => [
-        { name: data.name, url: data.url, path: data.path },
-        ...prev,
-      ]);
+    setError("");
+    try {
+      const uploaded = await uploadMediaFile(file);
+      setFiles((prev) => [uploaded, ...prev]);
+    } catch (err) {
+      setError(
+        err instanceof Error ? err.message : "بارگذاری تصویر ناموفق بود.",
+      );
+    } finally {
+      setUploading(false);
+      e.target.value = "";
     }
-    setUploading(false);
-    e.target.value = "";
   }
 
   return (
@@ -784,6 +794,14 @@ function MediaPicker({
           </div>
         </div>
         <div className="flex-1 overflow-y-auto p-6">
+          {error ? (
+            <p
+              role="alert"
+              className="mb-4 rounded-xl border border-danger/30 bg-danger/10 px-4 py-3 text-xs font-medium text-danger"
+            >
+              {error}
+            </p>
+          ) : null}
           {loading ? (
             <p className="py-16 text-center text-xs text-muted">
               در حال بارگذاری…
