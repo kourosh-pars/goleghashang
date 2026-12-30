@@ -3,10 +3,16 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import type { Metadata } from "next";
 import { Breadcrumbs } from "@/components/storefront/breadcrumbs";
+import { JsonLd } from "@/components/seo/json-ld";
 import { safeGet, DataUnavailable } from "@/components/data-unavailable";
 import { getBlogPostBySlug, getBlogPosts } from "@/lib/queries";
-import { formatJalali } from "@/lib/utils";
+import { formatJalali, resolveImageUrl } from "@/lib/utils";
 import { BLOG_CATEGORIES } from "@/lib/constants";
+import {
+  absoluteUrl,
+  breadcrumbSchema,
+  buildMetadata,
+} from "@/lib/seo";
 
 interface Props {
   params: Promise<{ slug: string }>;
@@ -15,8 +21,27 @@ interface Props {
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { slug } = await params;
   const { data: post } = await safeGet(() => getBlogPostBySlug(slug));
-  if (!post) return { title: "مقاله یافت نشد" };
-  return { title: post.title, description: post.excerpt ?? undefined };
+  if (!post) {
+    return {
+      title: "مقاله یافت نشد",
+      robots: { index: false, follow: false },
+    };
+  }
+  const categoryTitle =
+    BLOG_CATEGORIES.find((c) => c.slug === post.category)?.title ?? "مقاله";
+  return buildMetadata({
+    title: post.title,
+    description:
+      post.excerpt?.trim() ||
+      `${post.title} — مقاله‌ای از مجله گل و گیاه قشنگ جان، گل‌فروشی آنلاین شیراز.`,
+    path: `/blog/${post.slug}`,
+    keywords: [post.title, categoryTitle, "مجله گل و گیاه", "گل شیراز"],
+    image: post.image_path ? resolveImageUrl(post.image_path) : undefined,
+    imageAlt: post.title,
+    type: "article",
+    publishedTime: post.created_at,
+    authors: ["گل قشنگ"],
+  });
 }
 
 export default async function BlogPostPage({ params }: Props) {
@@ -30,10 +55,46 @@ export default async function BlogPostPage({ params }: Props) {
   if (!post) notFound();
 
   const paragraphs = (post.content ?? "").split(/\n\n+/).filter(Boolean);
-  const related = (all ?? []).filter((p) => p.id !== post.id).slice(0, 3);
+  const categoryTitle =
+    BLOG_CATEGORIES.find((c) => c.slug === post.category)?.title ?? "مقاله";
+  const others = (all ?? []).filter((p) => p.id !== post.id);
+  const related = [
+    ...others.filter((p) => p.category === post.category),
+    ...others.filter((p) => p.category !== post.category),
+  ].slice(0, 3);
+
+  const postPath = `/blog/${post.slug}`;
+  const postUrl = absoluteUrl(postPath);
+  const articleLd = {
+    "@context": "https://schema.org",
+    "@type": "BlogPosting",
+    "@id": `${postUrl}#article`,
+    headline: post.title,
+    description: post.excerpt ?? undefined,
+    image: post.image_path
+      ? absoluteUrl(resolveImageUrl(post.image_path))
+      : undefined,
+    datePublished: post.created_at,
+    dateModified: post.created_at,
+    inLanguage: "fa-IR",
+    articleSection: categoryTitle,
+    mainEntityOfPage: { "@type": "WebPage", "@id": postUrl },
+    author: { "@type": "Organization", name: "گل قشنگ", url: absoluteUrl("/") },
+    publisher: { "@id": `${absoluteUrl("/")}#florist` },
+  };
 
   return (
     <div className="bg-ivory">
+      <JsonLd
+        data={[
+          articleLd,
+          breadcrumbSchema([
+            { name: "صفحه اصلی", url: "/" },
+            { name: "قشنگ جان", url: "/blog" },
+            { name: post.title, url: postPath },
+          ]),
+        ]}
+      />
       <article>
         <header className="border-b border-line bg-cream/70">
           <div className="shell max-w-3xl py-10 md:py-14">

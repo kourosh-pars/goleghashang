@@ -8,8 +8,6 @@ const PUBLIC_PATHS = [
   "/subscriptions",
   "/checkout",
   "/order",
-  "/developer",
-  "/dev",
 ];
 
 function isPublicPath(pathname: string) {
@@ -18,13 +16,28 @@ function isPublicPath(pathname: string) {
   );
 }
 
+/**
+ * The coming-soon gate is opt-in. Leaving it off keeps every page crawlable
+ * and indexable (critical for SEO); set SITE_COMING_SOON=true only for a
+ * deliberate pre-launch holding page.
+ */
+const COMING_SOON = process.env.SITE_COMING_SOON === "true";
+
 export async function proxy(request: NextRequest) {
   const { pathname } = request.nextUrl;
+  const isAdminRoute = pathname.startsWith("/admin");
+
   if (
     pathname === "/soon" ||
-    pathname.startsWith("/admin") ||
-    isPublicPath(pathname)
+    pathname.startsWith("/api") ||
+    (!isAdminRoute && isPublicPath(pathname))
   ) {
+    return NextResponse.next();
+  }
+
+  // Outside the pre-launch gate every storefront route is public; only the
+  // admin area still goes through the Supabase role check below.
+  if (!COMING_SOON && !isAdminRoute) {
     return NextResponse.next();
   }
 

@@ -5,6 +5,7 @@ import { ProductGallery } from "@/components/storefront/product-gallery";
 import { ProductPurchaseBox } from "@/components/storefront/product-purchase-box";
 import { WishlistButton } from "@/components/storefront/product-card-actions";
 import { ProductShelf } from "@/components/storefront/product-shelf";
+import { JsonLd } from "@/components/seo/json-ld";
 import { safeGet, DataUnavailable } from "@/components/data-unavailable";
 import {
   effectivePrice,
@@ -12,6 +13,7 @@ import {
   formatToman,
   discountPercent,
   faNum,
+  resolveImageUrl,
 } from "@/lib/utils";
 import {
   getBestSellerCounts,
@@ -20,6 +22,11 @@ import {
   getStoreSettings,
   productLabels,
 } from "@/lib/queries";
+import {
+  absoluteUrl,
+  breadcrumbSchema,
+  buildMetadata,
+} from "@/lib/seo";
 import type { Metadata } from "next";
 
 interface Props {
@@ -29,24 +36,35 @@ interface Props {
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { slug } = await params;
   const { data: product } = await safeGet(() => getProductBySlug(slug));
-  if (!product) return { title: "محصول یافت نشد" };
-  const image = product.images[0]?.storage_path;
-  return {
-    title: product.title,
-    description:
-      product.short_description ??
-      product.description?.slice(0, 160) ??
-      undefined,
-    openGraph: image
-      ? {
-          title: product.title,
-          description: product.short_description ?? undefined,
-          images: [image.startsWith("http") ? image : undefined].filter(
-            Boolean,
-          ) as string[],
-        }
-      : undefined,
-  };
+  if (!product) {
+    return {
+      title: "محصول یافت نشد",
+      robots: { index: false, follow: false },
+    };
+  }
+
+  const firstImage = product.images[0]?.storage_path;
+  const image = firstImage ? absoluteUrl(resolveImageUrl(firstImage)) : undefined;
+  const rawDescription =
+    product.short_description?.trim() || product.description?.trim() || "";
+  const description = rawDescription
+    ? `${rawDescription.slice(0, 130)} — خرید آنلاین و ارسال در شیراز از گل قشنگ.`
+    : `${product.title} را از گل قشنگ، گل‌فروشی آنلاین شیراز، با گل تازه و ارسال سریع سفارش دهید.`;
+
+  return buildMetadata({
+    title: `${product.title} در شیراز | خرید و ارسال سریع`,
+    description,
+    path: `/products/${product.slug}`,
+    keywords: [
+      product.title,
+      `خرید ${product.title} در شیراز`,
+      `قیمت ${product.title}`,
+      `ارسال ${product.title} در شیراز`,
+      ...product.categories.map((c) => `${c.title} شیراز`),
+    ],
+    image,
+    imageAlt: `${product.title} — گل قشنگ شیراز`,
+  });
 }
 
 export default async function ProductPage({ params }: Props) {
@@ -81,29 +99,54 @@ export default async function ProductPage({ params }: Props) {
   const { data: related } = await safeGet(() => getRelatedProducts(product, 4));
 
   const manualTags = product.tags.filter((t) => t.type === "manual");
+  const productPath = `/products/${product.slug}`;
+  const productUrl = absoluteUrl(productPath);
+  const images = product.images
+    .map((img) => resolveImageUrl(img.storage_path))
+    .filter(Boolean)
+    .map((src) => absoluteUrl(src));
+  const description =
+    product.short_description?.trim() ||
+    product.description?.trim().slice(0, 300) ||
+    `${product.title} از گل‌فروشی آنلاین گل قشنگ در شیراز`;
   const jsonLd = {
     "@context": "https://schema.org",
     "@type": "Product",
+    "@id": `${productUrl}#product`,
     name: product.title,
-    description: product.short_description ?? "",
-    image: product.images[0]?.storage_path,
+    description,
+    image: images.length > 0 ? images : undefined,
     sku: product.id,
+    category: product.categories.map((c) => c.title),
     brand: { "@type": "Brand", name: "گل قشنگ" },
+    url: productUrl,
     offers: {
       "@type": "Offer",
+      url: productUrl,
       priceCurrency: "IRR",
       price: String(effectivePrice(product) * 10),
+      itemCondition: "https://schema.org/NewCondition",
       availability: out
         ? "https://schema.org/OutOfStock"
         : "https://schema.org/InStock",
+      seller: { "@id": `${absoluteUrl("/")}#florist` },
     },
   };
 
   return (
     <div className="bg-ivory">
-      <script
-        type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
+      <JsonLd
+        data={[
+          jsonLd,
+          breadcrumbSchema([
+            { name: "صفحه اصلی", url: "/" },
+            { name: "محصولات", url: "/products" },
+            ...(cat
+              ? [{ name: cat.title, url: `/category/${cat.slug}` }]
+              : []),
+            { name: product.title, url: productPath },
+          ]),
+        ]}
       />
 
       <div className="shell py-8 md:py-10">
@@ -112,7 +155,7 @@ export default async function ProductPage({ params }: Props) {
             { label: "صفحه اصلی", href: "/" },
             { label: "محصولات", href: "/products" },
             ...(cat
-              ? [{ label: cat.title, href: `/products?category=${cat.slug}` }]
+              ? [{ label: cat.title, href: `/category/${cat.slug}` }]
               : []),
             { label: product.title },
           ]}
@@ -145,7 +188,7 @@ export default async function ProductPage({ params }: Props) {
 
             {cat ? (
               <Link
-                href={`/products?category=${cat.slug}`}
+                href={`/category/${cat.slug}`}
                 className="mt-2 inline-block text-sm text-gold-deep hover:underline"
               >
                 {cat.title}
@@ -214,8 +257,8 @@ export default async function ProductPage({ params }: Props) {
               {[
                 {
                   icon: "🚚",
-                  title: "ارسال سریع",
-                  desc: "تحویل امروز یا فردا در تهران",
+                  title: "ارسال سریع در شیراز",
+                  desc: "تحویل همان‌روز برای سفارش‌های ثبت‌شده تا ساعت ۱۶",
                 },
                 {
                   icon: "🗓️",
@@ -225,7 +268,7 @@ export default async function ProductPage({ params }: Props) {
                 {
                   icon: "📍",
                   title: "محدوده ارسال",
-                  desc: "تهران و حومه؛ ارسال شهرستان با هماهنگی",
+                  desc: "شیراز و حومه؛ ارسال شهرستان با هماهنگی",
                 },
                 {
                   icon: "💧",

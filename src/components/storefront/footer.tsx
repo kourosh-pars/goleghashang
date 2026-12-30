@@ -2,11 +2,13 @@ import Link from "next/link";
 import { Logo } from "@/components/storefront/logo";
 import { safeGet } from "@/components/data-unavailable";
 import { getCategories } from "@/lib/queries";
-import { DEVELOPER, SITE } from "@/lib/constants";
+import { SITE } from "@/lib/constants";
 
 const QUICK_LINKS = [
   { title: "صفحه اصلی", href: "/" },
   { title: "همه محصولات", href: "/products" },
+  { title: "گل شیراز", href: "/gol-shiraz" },
+  { title: "گل اشتراکی هفتگی", href: "/subscriptions" },
   { title: "گل سفارشی", href: "/custom" },
   { title: "درباره ما", href: "/about" },
   { title: "تماس با ما", href: "/contact" },
@@ -16,7 +18,7 @@ const QUICK_LINKS = [
 
 const TRUST_ITEMS = [
   "ضمانت تازگی گل",
-  "ارسال سریع در تهران",
+  "ارسال سریع در شیراز",
   "پرداخت امن",
   "پشتیبانی ۷ روز هفته",
 ];
@@ -39,8 +41,8 @@ export async function Footer() {
           <div>
             <Logo light />
             <p className="mt-5 max-w-xs text-sm leading-7 text-rose-soft/70">
-              گل قشنگ، بوتیک آنلاین گل و گیاه است؛ جایی که هر دسته‌گل با عشق
-              چیده می‌شود تا زیباترین لحظه‌های زندگی شما را گلباران کند.
+              گل قشنگ، بوتیک آنلاین گل و گیاه در شیراز است؛ جایی که هر دسته‌گل
+              با عشق چیده می‌شود تا زیباترین لحظه‌های زندگی شما را گلباران کند.
             </p>
             <div className="mt-6 flex items-center gap-3">
               {[
@@ -59,7 +61,7 @@ export async function Footer() {
                   href: SITE.telegram,
                   icon: "M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20zm4.7 6.8-1.6 7.6c-.1.5-.4.7-.9.4l-2.4-1.8-1.2 1.1c-.1.1-.2.2-.5.2l.2-2.5 4.5-4.1c.2-.2 0-.3-.3-.1l-5.6 3.5-2.4-.8c-.5-.2-.5-.5.1-.8l9.4-3.6c.4-.2.8.1.7.9z",
                 },
-              ].map((s) => (
+              ].filter((s) => Boolean(s.href)).map((s) => (
                 <a
                   key={s.label}
                   href={s.href}
@@ -101,13 +103,13 @@ export async function Footer() {
           {/* categories */}
           <div>
             <h3 className="mb-5 text-sm font-bold text-ivory">
-              دسته‌بندی گل‌ها
+              گل‌ها و دسته‌بندی‌ها در شیراز
             </h3>
             <ul className="space-y-2.5">
-              {(categories ?? []).slice(0, 6).map((c) => (
+              {(categories ?? []).slice(0, 8).map((c) => (
                 <li key={c.id}>
                   <Link
-                    href={`/products?category=${c.slug}`}
+                    href={`/category/${c.slug}`}
                     className="text-sm text-rose-soft/70 transition-colors hover:text-gold"
                   >
                     {c.title}

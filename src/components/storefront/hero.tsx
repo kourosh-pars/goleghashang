@@ -2,7 +2,7 @@ import Image from "next/image";
 import Link from "next/link";
 
 const TRUST = [
-  { icon: "truck", title: "ارسال سریع", desc: "تحویل در تهران، همان روز" },
+  { icon: "truck", title: "ارسال سریع", desc: "تحویل در شیراز، همان روز" },
   { icon: "flower", title: "تازگی تضمینی", desc: "گل‌های تازه هر روز صبح" },
   { icon: "heart", title: "چیده‌شده با عشق", desc: "طراحی اختصاصی هر سفارش" },
 ];
@@ -69,13 +69,13 @@ export function Hero() {
             >
               <path d="M6 0c1 2.4 3.6 4 6 6-2.4 2-4 3.6-6 6-2-2.4-3.6-4-6-6 2.4-2 4-3.6 6-6z" />
             </svg>
-            بوتیک آنلاین گل قشنگ
+            بوتیک آنلاین گل قشنگ در شیراز
           </span>
 
           <h1 className="animate-fade-up mt-5 text-[2.1rem] font-black leading-[1.35] text-plum [animation-delay:80ms] md:text-5xl md:leading-[1.3] lg:text-[3.4rem]">
-            زیبایی را به
+            زیبایی را با
             <span className="relative mx-2 inline-block text-wine">
-              عزیزانت
+              گل شیراز
               <svg
                 aria-hidden="true"
                 className="absolute -bottom-2 left-1/2 w-3/4 -translate-x-1/2 text-gold"
@@ -91,12 +91,13 @@ export function Hero() {
                 />
               </svg>
             </span>
-            هدیه بده
+            به عزیزانت هدیه بده
           </h1>
 
           <p className="animate-fade-up mt-6 text-sm leading-8 text-muted [animation-delay:160ms] md:text-base md:leading-9">
-            هر گل، داستانی از عشق و احساس است. دسته‌گل‌های ما برای لحظه‌هایی
-            ساخته شده‌اند که می‌خواهید خاص و ماندگار باشند.
+            هر گل، داستانی از عشق و احساس است. در گل قشنگ، گل‌فروشی آنلاین در
+            شیراز، دسته‌گل‌های تازه را برای لحظه‌هایی می‌چینیم که می‌خواهید خاص
+            و ماندگار باشند.
           </p>
 
           <div className="animate-fade-up mt-8 flex flex-wrap items-center gap-3 [animation-delay:240ms]">
@@ -151,7 +152,7 @@ export function Hero() {
             <div className="petal-radius relative aspect-[4/5] overflow-hidden shadow-lift">
               <Image
                 src="/images/products/hydrangea-01.jpg"
-                alt="دسته گل هورتانسیا و کالا از گل قشنگ"
+                alt="دسته گل هورتانسیا و کالا از گل قشنگ در شیراز"
                 fill
                 priority
                 sizes="(max-width: 1024px) 90vw, 44vw"

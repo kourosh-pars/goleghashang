@@ -25,7 +25,7 @@ export function OccasionsSection({ occasions }: { occasions: CategoryRow[] }) {
           {occasions.slice(0, 6).map((o, i) => (
             <Link
               key={o.id}
-              href={`/products?occasion=${o.slug}`}
+              href={`/category/${o.slug}`}
               className={`group flex flex-col items-center gap-3 rounded-[1.4rem] rounded-tl-[0.6rem] border border-white/70 bg-ivory/80 p-4 text-center shadow-card backdrop-blur transition-all duration-500 hover:-translate-y-1.5 hover:shadow-lift ${
                 i === 0 ? "col-span-2 sm:col-span-1" : ""
               }`}

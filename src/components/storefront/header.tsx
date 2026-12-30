@@ -51,11 +51,12 @@ export async function Header() {
           {/* desktop nav */}
           <nav
             aria-label="ناوبری اصلی"
-            className="hidden items-center gap-8 lg:flex"
+            className="hidden items-center gap-5 lg:flex xl:gap-7"
           >
             <NavLink href="/">صفحه اصلی</NavLink>
             <MegaMenu label="محصولات" groups={groups} />
-            <NavLink href="/subscriptions">اشتراک گل هفتگی</NavLink>
+            <NavLink href="/gol-shiraz">گل شیراز</NavLink>
+            <NavLink href="/subscriptions">گل اشتراکی</NavLink>
             <NavLink href="/custom">گل سفارشی</NavLink>
             <NavLink href="/contact">تماس با ما</NavLink>
             <NavLink href="/about">درباره ما</NavLink>
@@ -142,7 +143,7 @@ function MegaMenu({ label, groups }: { label: string; groups: MenuGroup[] }) {
                   {g.items.map((c) => (
                     <li key={c.id}>
                       <Link
-                        href={`/products?category=${c.slug}`}
+                        href={`/category/${c.slug}`}
                         className="group/item flex items-center gap-2 rounded-lg px-2 py-2 text-sm text-charcoal/85 transition-colors hover:bg-rose-soft/40 hover:text-plum"
                       >
                         <svg

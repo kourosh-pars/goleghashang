@@ -2,16 +2,31 @@ import Link from "next/link";
 import Image from "next/image";
 import type { Metadata } from "next";
 import { Breadcrumbs } from "@/components/storefront/breadcrumbs";
+import { JsonLd } from "@/components/seo/json-ld";
 import { safeGet, DataUnavailable } from "@/components/data-unavailable";
 import { getBlogPosts } from "@/lib/queries";
 import { formatJalali } from "@/lib/utils";
 import { BLOG_CATEGORIES } from "@/lib/constants";
+import {
+  absoluteUrl,
+  breadcrumbSchema,
+  buildMetadata,
+} from "@/lib/seo";
 
-export const metadata: Metadata = {
-  title: "قشنگ جان — مجله گل و گیاه",
+export const metadata: Metadata = buildMetadata({
+  title: "قشنگ جان — مجله گل و گیاه و راهنمای خرید گل در شیراز",
   description:
-    "مجله قشنگ جان؛ راهنمای نگهداری گل، ایده‌های هدیه و دانستنی‌های دنیای گل.",
-};
+    "مجله قشنگ جان؛ راهنمای نگهداری گل، ایده‌های هدیه، آشنایی با گونه‌های گل و نکات خرید گل تازه در شیراز از گل قشنگ.",
+  path: "/blog",
+  keywords: [
+    "مجله گل و گیاه",
+    "راهنمای نگهداری گل",
+    "نگهداری گل آپارتمانی",
+    "ایده هدیه گل",
+    "خرید گل در شیراز",
+  ],
+  imageAlt: "مجله گل و گیاه قشنگ جان",
+});
 
 export default async function BlogPage() {
   const { data: posts, error } = await safeGet(() => getBlogPosts());
@@ -19,9 +34,35 @@ export default async function BlogPage() {
   if (error) return <DataUnavailable message={error} />;
 
   const list = posts ?? [];
+  const blogLd = {
+    "@context": "https://schema.org",
+    "@type": "Blog",
+    "@id": `${absoluteUrl("/blog")}#blog`,
+    url: absoluteUrl("/blog"),
+    name: "قشنگ جان — مجله گل و گیاه گل قشنگ",
+    description:
+      "مجله گل و گیاه قشنگ جان؛ نگهداری گل، ایده‌های هدیه و دانستنی‌های دنیای گل.",
+    inLanguage: "fa-IR",
+    publisher: { "@id": `${absoluteUrl("/")}#florist` },
+    blogPost: list.slice(0, 20).map((post) => ({
+      "@type": "BlogPosting",
+      headline: post.title,
+      url: absoluteUrl(`/blog/${post.slug}`),
+      datePublished: post.created_at,
+    })),
+  };
 
   return (
     <div className="bg-ivory">
+      <JsonLd
+        data={[
+          blogLd,
+          breadcrumbSchema([
+            { name: "صفحه اصلی", url: "/" },
+            { name: "قشنگ جان", url: "/blog" },
+          ]),
+        ]}
+      />
       {/* header */}
       <div className="border-b border-line bg-cream/70">
         <div className="shell py-12 md:py-16">

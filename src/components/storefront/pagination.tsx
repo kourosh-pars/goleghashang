@@ -6,10 +6,12 @@ export function Pagination({
   page,
   pages,
   baseParams,
+  basePath = "/products",
 }: {
   page: number;
   pages: number;
   baseParams: URLSearchParams;
+  basePath?: string;
 }) {
   if (pages <= 1) return null;
 
@@ -17,7 +19,8 @@ export function Pagination({
     const params = new URLSearchParams(baseParams.toString());
     if (p > 1) params.set("page", String(p));
     else params.delete("page");
-    return `/products?${params.toString()}`;
+    const query = params.toString();
+    return query ? `${basePath}?${query}` : basePath;
   };
 
   const window = (() => {

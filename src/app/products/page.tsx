@@ -1,7 +1,9 @@
+import Link from "next/link";
 import { Breadcrumbs } from "@/components/storefront/breadcrumbs";
 import { CatalogFilters } from "@/components/storefront/catalog-filters";
 import { ProductCard } from "@/components/storefront/product-card";
 import { Pagination } from "@/components/storefront/pagination";
+import { JsonLd } from "@/components/seo/json-ld";
 import { safeGet, DataUnavailable } from "@/components/data-unavailable";
 import {
   getBestSellerCounts,
@@ -10,16 +12,55 @@ import {
   listProducts,
   productLabels,
 } from "@/lib/queries";
+import { absoluteUrl, breadcrumbSchema, buildMetadata } from "@/lib/seo";
 import type { Metadata } from "next";
 import { faNum } from "@/lib/utils";
 
-export const metadata: Metadata = {
-  title: "محصولات",
-  description:
-    "دسته‌گل، باکس گل، گل ارکیده و گیاهان آپارتمانی گل قشنگ؛ تازه و با ارسال سریع.",
-};
+interface Props {
+  searchParams: Promise<Record<string, string | string[] | undefined>>;
+}
 
-export default async function ProductsPage(props: PageProps<"/products">) {
+const PAGE_TITLE = "خرید گل در شیراز | دسته‌گل، باکس گل و گیاه آپارتمانی";
+const PAGE_DESCRIPTION =
+  "خرید آنلاین گل در شیراز از گل قشنگ؛ دسته‌گل تازه، باکس گل، گل ارکیده و گیاه آپارتمانی با قیمت شفاف، ضمانت تازگی و ارسال سریع در شیراز.";
+
+function hasActiveFilters(sp: Record<string, string | string[] | undefined>) {
+  return [
+    "q",
+    "sort",
+    "minPrice",
+    "maxPrice",
+    "inStockOnly",
+    "featured",
+    "category",
+    "occasion",
+  ].some((key) => typeof sp[key] === "string" && sp[key] !== "");
+}
+
+export async function generateMetadata({
+  searchParams,
+}: Props): Promise<Metadata> {
+  const sp = await searchParams;
+  const filtered = hasActiveFilters(sp);
+  return buildMetadata({
+    title: PAGE_TITLE,
+    description: PAGE_DESCRIPTION,
+    path: "/products",
+    keywords: [
+      "خرید گل در شیراز",
+      "خرید آنلاین گل شیراز",
+      "دسته گل شیراز",
+      "باکس گل شیراز",
+      "قیمت گل در شیراز",
+      "گل شیراز",
+    ],
+    imageAlt: "خرید گل در شیراز از گل قشنگ",
+    robots: filtered ? { index: false, follow: true } : undefined,
+    noCanonical: filtered,
+  });
+}
+
+export default async function ProductsPage(props: Props) {
   const searchParams = await props.searchParams;
 
   const filters = {
@@ -68,18 +109,63 @@ export default async function ProductsPage(props: PageProps<"/products">) {
     announcement: "",
   };
 
+  const collectionLd = {
+    "@context": "https://schema.org",
+    "@type": "CollectionPage",
+    "@id": `${absoluteUrl("/products")}#webpage`,
+    url: absoluteUrl("/products"),
+    name: PAGE_TITLE,
+    description: PAGE_DESCRIPTION,
+    inLanguage: "fa-IR",
+    isPartOf: { "@id": `${absoluteUrl("/")}#website` },
+    about: { "@id": `${absoluteUrl("/")}#florist` },
+    mainEntity: {
+      "@type": "ItemList",
+      numberOfItems: total,
+      itemListElement: items.map((p, index) => ({
+        "@type": "ListItem",
+        position: index + 1,
+        url: absoluteUrl(`/products/${p.slug}`),
+        name: p.title,
+      })),
+    },
+  };
+
   return (
     <div className="bg-ivory">
+      <JsonLd
+        data={[
+          collectionLd,
+          breadcrumbSchema([
+            { name: "صفحه اصلی", url: "/" },
+            { name: "محصولات", url: "/products" },
+          ]),
+        ]}
+      />
       <div className="shell py-8 md:py-10">
         <Breadcrumbs
           items={[{ label: "صفحه اصلی", href: "/" }, { label: "محصولات" }]}
         />
 
         <div className="mt-6 flex flex-wrap items-end justify-between gap-4">
-          <div>
-            <h1 className="text-2xl font-black text-plum md:text-3xl">
-              همه محصولات
+          <div className="max-w-3xl">
+            <span className="eyebrow">گل‌فروشی آنلاین شیراز</span>
+            <h1 className="mt-3 text-2xl font-black leading-[1.45] text-plum md:text-3xl">
+              خرید گل در شیراز؛ همه گل‌ها و هدایا
             </h1>
+            <p className="mt-3 text-sm leading-8 text-muted md:text-[15px]">
+              از دسته‌گل‌های هنری و باکس‌های گل تا ارکیده و گیاهان آپارتمانی؛
+              همه‌ی گل‌های گل قشنگ هر روز تازه از گلخانه انتخاب می‌شوند و در
+              بیشتر نقاط شیراز همان روز به دست گیرنده می‌رسند. برای آشنایی با
+              محدوده‌ی ارسال و شرایط سفارش،{" "}
+              <Link
+                href="/gol-shiraz"
+                className="font-bold text-gold-deep hover:underline"
+              >
+                راهنمای گل شیراز
+              </Link>{" "}
+              را ببینید.
+            </p>
             <p className="mt-2 text-sm text-muted">
               {faNum(total)} دسته‌گل و هدیه برای شما پیدا شد
             </p>

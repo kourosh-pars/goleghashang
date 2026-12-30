@@ -1,14 +1,29 @@
 import type { Metadata } from "next";
 import { Breadcrumbs } from "@/components/storefront/breadcrumbs";
 import { CustomBuilder } from "@/components/storefront/custom-builder";
+import { JsonLd } from "@/components/seo/json-ld";
 import { DataUnavailable, safeGet } from "@/components/data-unavailable";
 import { getCustomBuilderCatalog, getStoreSettings } from "@/lib/queries";
+import {
+  breadcrumbSchema,
+  buildMetadata,
+  serviceSchema,
+} from "@/lib/seo";
 
-export const metadata: Metadata = {
-  title: "گل اختصاصی خودت را بساز",
+export const metadata: Metadata = buildMetadata({
+  title: "استودیوی گل اختصاصی در شیراز | ساخت دسته‌گل و باکس گل دلخواه",
   description:
-    "دسته‌گل یا باکس گل دلخواهت را با انتخاب نوع گل، تعداد شاخه، سبک طراحی و رنگ‌بندی خودت بساز و برای عزیزت بفرست.",
-};
+    "دسته‌گل یا باکس گل دلخواهت را در شیراز خودت طراحی کن؛ نوع گل، تعداد شاخه، سبک، رنگ‌بندی و توضیحات را انتخاب کن و قیمت را لحظه‌ای ببین.",
+  path: "/custom",
+  keywords: [
+    "گل اختصاصی",
+    "ساخت دسته گل اختصاصی",
+    "دسته گل سفارشی شیراز",
+    "باکس گل اختصاصی شیراز",
+    "طراحی دسته گل در شیراز",
+  ],
+  imageAlt: "استودیوی گل اختصاصی گل قشنگ در شیراز",
+});
 
 const HIGHLIGHTS = [
   "قیمت شفاف و لحظه‌ای",
@@ -41,6 +56,21 @@ export default async function CustomBuilderPage() {
 
   return (
     <div className="bg-ivory">
+      <JsonLd
+        data={[
+          serviceSchema({
+            name: "طراحی گل اختصاصی در شیراز",
+            description:
+              "ساخت دسته‌گل و باکس گل اختصاصی با انتخاب نوع گل، تعداد شاخه، سبک و رنگ‌بندی در شیراز.",
+            path: "/custom",
+            serviceType: "طراحی دسته‌گل و باکس گل اختصاصی",
+          }),
+          breadcrumbSchema([
+            { name: "صفحه اصلی", url: "/" },
+            { name: "گل اختصاصی", url: "/custom" },
+          ]),
+        ]}
+      />
       <section className="relative overflow-hidden border-b border-line bg-gradient-to-b from-cream to-ivory">
         <div
           aria-hidden="true"
@@ -56,12 +86,12 @@ export default async function CustomBuilderPage() {
           <div className="mt-6 max-w-2xl">
             <span className="eyebrow">استودیوی گل‌آرایی</span>
             <h1 className="mt-3 text-2xl font-black leading-snug text-plum md:text-4xl">
-              گل اختصاصی خودت را بساز
+              گل اختصاصی خودت را در شیراز بساز
             </h1>
             <p className="mt-3 text-sm leading-7 text-muted md:text-base md:leading-8">
               نوع چیدمان را انتخاب کن، گل‌های موردعلاقه‌ات را بشمار و سبک و
               رنگ‌بندی را تعیین کن. اگر ایده خاصی داری، توضیحاتت را بنویس تا
-              طراح ما دقیقاً همان را برایت بسازد.
+              طراح ما دقیقاً همان را برایت بسازد و در شیراز تحویل دهد.
             </p>
             <ul className="mt-4 flex flex-wrap gap-2">
               {HIGHLIGHTS.map((item) => (

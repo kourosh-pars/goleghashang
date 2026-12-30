@@ -1,12 +1,27 @@
 import type { Metadata } from "next";
 import { Breadcrumbs } from "@/components/storefront/breadcrumbs";
 import { ContactForm } from "@/components/storefront/contact-form";
+import { JsonLd } from "@/components/seo/json-ld";
 import { SITE } from "@/lib/constants";
+import {
+  absoluteUrl,
+  breadcrumbSchema,
+  buildMetadata,
+} from "@/lib/seo";
 
-export const metadata: Metadata = {
-  title: "تماس با ما",
-  description: "تماس با گل قشنگ؛ مشاوره رایگان خرید گل، پیگیری سفارش و همکاری.",
-};
+export const metadata: Metadata = buildMetadata({
+  title: "تماس با ما | مشاوره رایگان خرید گل در شیراز",
+  description: `تماس با گل قشنگ، گل‌فروشی آنلاین در شیراز؛ مشاوره رایگان خرید گل، پیگیری سفارش و سفارش سازمانی. نشانی: ${SITE.address} — تلفن: ${SITE.phone}`,
+  path: "/contact",
+  keywords: [
+    "تماس با گل قشنگ",
+    "گل فروشی شیراز",
+    "آدرس گل فروشی شیراز",
+    "مشاوره خرید گل شیراز",
+    "سفارش گل در شیراز",
+  ],
+  imageAlt: "تماس با گل قشنگ شیراز",
+});
 
 const INFO = [
   {
@@ -85,8 +100,12 @@ const INFO = [
 
 const FAQS = [
   {
-    q: "ارسال گل در تهران چقدر طول می‌کشد؟",
-    a: "سفارش‌هایی که تا ساعت ۱۶ ثبت شوند، معمولاً همان روز و بقیه سفارش‌ها روز بعد تحویل می‌شوند. برای تاریخ دلخواه می‌توانید در فرم سفارش، روز تحویل را انتخاب کنید.",
+    q: "ارسال گل در شیراز چقدر طول می‌کشد؟",
+    a: "سفارش‌هایی که تا ساعت ۱۶ ثبت شوند، معمولاً همان روز و بقیه سفارش‌ها روز بعد در شیراز تحویل می‌شوند. برای تاریخ دلخواه می‌توانید در فرم سفارش، روز تحویل را انتخاب کنید.",
+  },
+  {
+    q: "گل قشنگ در کجای شیراز قرار دارد؟",
+    a: `نشانی ما ${SITE.address} است. سفارش‌ها به‌صورت آنلاین ثبت می‌شوند و پیک ما گل را در بیشتر نقاط شیراز به نشانی گیرنده تحویل می‌دهد.`,
   },
   {
     q: "آیا می‌توانم سفارش را برای شخص دیگری بفرستم؟",
@@ -103,8 +122,33 @@ const FAQS = [
 ];
 
 export default function ContactPage() {
+  const contactUrl = absoluteUrl("/contact");
+  const contactLd = {
+    "@context": "https://schema.org",
+    "@type": "ContactPage",
+    "@id": `${contactUrl}#webpage`,
+    url: contactUrl,
+    name: "تماس با گل قشنگ شیراز",
+    description:
+      "راه‌های تماس با گل قشنگ، گل‌فروشی آنلاین در شیراز؛ مشاوره رایگان خرید گل و پیگیری سفارش.",
+    inLanguage: "fa-IR",
+    isPartOf: { "@id": `${absoluteUrl("/")}#website` },
+    about: { "@id": `${absoluteUrl("/")}#florist` },
+    mainEntity: { "@id": `${absoluteUrl("/")}#florist` },
+  };
+  const contactItems = INFO.filter((c) => Boolean(c.value));
+
   return (
     <div className="bg-ivory">
+      <JsonLd
+        data={[
+          contactLd,
+          breadcrumbSchema([
+            { name: "صفحه اصلی", url: "/" },
+            { name: "تماس با ما", url: "/contact" },
+          ]),
+        ]}
+      />
       <div className="border-b border-line bg-cream/70">
         <div className="shell py-12 md:py-16">
           <Breadcrumbs
@@ -125,7 +169,7 @@ export default function ContactPage() {
         <div className="grid gap-8 lg:grid-cols-[1fr_1.3fr]">
           {/* info cards */}
           <div className="space-y-4">
-            {INFO.map((c) => (
+            {contactItems.map((c) => (
               <div
                 key={c.title}
                 className="flex items-center gap-4 rounded-2xl border border-line bg-white p-5 shadow-card"

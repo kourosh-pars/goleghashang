@@ -167,7 +167,7 @@ export function MobileNav({ groups }: { groups: MenuGroup[] }) {
                           {g.items.map((c) => (
                             <li key={c.id}>
                               <Link
-                                href={`/products?category=${c.slug}`}
+                                href={`/category/${c.slug}`}
                                 className="block rounded-lg px-3 py-2 text-sm text-charcoal/85 hover:bg-rose-soft/40"
                               >
                                 {c.title}
@@ -212,7 +212,7 @@ export function MobileNav({ groups }: { groups: MenuGroup[] }) {
             مشاوره رایگان
           </Link>
           <p className="mt-3 text-center text-[11px] text-muted">
-            پشتیبانی: ۰۲۱-۹۱۰۰۱۲۳۴
+            پشتیبانی: <span dir="ltr">۰۹۱۷ ۷۲۴ ۶۳۵۵</span>
           </p>
         </div>
       </aside>

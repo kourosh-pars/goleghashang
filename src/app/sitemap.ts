@@ -1,8 +1,14 @@
 import type { MetadataRoute } from "next";
 import { createAdminClient } from "@/lib/supabase/admin";
+import { SITE_URL } from "@/lib/seo";
+
+// Products, categories and posts live in the database; revalidate hourly so
+// newly published pages appear without a redeploy while bots still get a
+// cached response.
+export const revalidate = 3600;
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
-  const base = process.env.NEXT_PUBLIC_SITE_URL ?? "http://localhost:3000";
+  const base = SITE_URL;
   const now = new Date();
 
   const entries: MetadataRoute.Sitemap = [
@@ -13,10 +19,22 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       priority: 1,
     },
     {
+      url: `${base}/gol-shiraz`,
+      lastModified: now,
+      changeFrequency: "weekly",
+      priority: 0.95,
+    },
+    {
       url: `${base}/products`,
       lastModified: now,
       changeFrequency: "daily",
       priority: 0.9,
+    },
+    {
+      url: `${base}/subscriptions`,
+      lastModified: now,
+      changeFrequency: "weekly",
+      priority: 0.85,
     },
     {
       url: `${base}/custom`,
@@ -25,9 +43,9 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       priority: 0.8,
     },
     {
-      url: `${base}/subscriptions`,
+      url: `${base}/blog`,
       lastModified: now,
-      changeFrequency: "monthly",
+      changeFrequency: "weekly",
       priority: 0.7,
     },
     {
@@ -42,18 +60,6 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       changeFrequency: "monthly",
       priority: 0.6,
     },
-    {
-      url: `${base}/blog`,
-      lastModified: now,
-      changeFrequency: "weekly",
-      priority: 0.7,
-    },
-    {
-      url: `${base}/developer`,
-      lastModified: now,
-      changeFrequency: "monthly",
-      priority: 0.5,
-    },
   ];
 
   try {
@@ -64,7 +70,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
           .from("products")
           .select("slug, updated_at")
           .eq("is_published", true),
-        admin.from("categories").select("slug"),
+        admin.from("categories").select("slug, group"),
         admin
           .from("blog_posts")
           .select("slug, created_at")
@@ -81,10 +87,10 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     }
     for (const c of categories ?? []) {
       entries.push({
-        url: `${base}/products?category=${c.slug}`,
+        url: `${base}/category/${c.slug}`,
         lastModified: now,
         changeFrequency: "weekly",
-        priority: 0.5,
+        priority: c.group === "occasions" ? 0.65 : 0.7,
       });
     }
     for (const post of posts ?? []) {

@@ -40,14 +40,14 @@ export function SubscriptionCta({
           </div>
 
           <div className="flex flex-col justify-center p-7 md:p-10 lg:order-1 lg:p-14">
-            <p className="eyebrow text-gold">اشتراک گل هفتگی</p>
+            <p className="eyebrow text-gold">گل اشتراکی هفتگی</p>
             <h2 className="mt-4 max-w-lg text-3xl font-black leading-[1.5] text-ivory md:text-4xl">
-              چهار هفته، هر هفته
-              <span className="text-rose-soft"> حال‌وهوایی تازه</span>
+              گل اشتراکی؛
+              <span className="text-rose-soft"> هر هفته یک دسته‌گل تازه</span>
             </h2>
             <p className="mt-4 max-w-xl text-sm leading-8 text-rose-soft/80">
-              برای دفتر کار، لابی یا هر فضای دیگری؛ یک برنامه‌ی منظم گل‌آرایی با
-              پرداخت یک‌جای دوره‌ی چهار هفته‌ای با چهار تحویل هفتگی.
+              برای دفتر کار، لابی، کافه یا خانه در شیراز؛ یک برنامه‌ی منظم
+              گل‌آرایی با پرداخت یک‌جای دوره‌ی چهار هفته‌ای و چهار تحویل هفتگی.
             </p>
             {featured ? (
               <p className="mt-5 text-xs font-medium text-rose-soft/75">
@@ -62,7 +62,7 @@ export function SubscriptionCta({
               href="/subscriptions"
               className="mt-7 inline-flex h-12 w-fit items-center gap-2 rounded-full bg-gold px-7 text-sm font-black text-plum transition-colors hover:bg-ivory"
             >
-              دیدن طرح‌های اشتراک
+              دیدن طرح‌های گل اشتراکی
               <span aria-hidden="true">←</span>
             </Link>
           </div>

@@ -2,7 +2,7 @@ import { ImageResponse } from "next/og";
 import { readFile } from "node:fs/promises";
 import { join } from "node:path";
 
-export const alt = "گل قشنگ — بوتیک آنلاین گل و گیاه";
+export const alt = "گل قشنگ — گل‌فروشی آنلاین در شیراز";
 export const size = { width: 1200, height: 630 };
 export const contentType = "image/png";
 
@@ -92,7 +92,7 @@ export default async function Image() {
           marginTop: 12,
         }}
       >
-        بوتیک آنلاین گل و گیاه
+        گل‌فروشی آنلاین در شیراز
       </div>
       <div
         style={{
@@ -103,7 +103,7 @@ export default async function Image() {
           marginTop: 20,
         }}
       >
-        زیبایی را به عزیزانت هدیه بده
+        گل شیراز | خرید و ارسال گل تازه
       </div>
     </div>,
     {

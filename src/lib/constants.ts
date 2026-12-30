@@ -3,17 +3,68 @@
 export const SITE = {
   name: "گل قشنگ",
   latinName: "Goleghashang",
-  tagline: "بوتیک آنلاین گل و گیاه",
+  tagline: "گل‌فروشی آنلاین در شیراز",
   description:
-    "گل قشنگ؛ بوتیک آنلاین گل و گیاه. دسته‌گل، باکس گل، گل ارکیده و گیاهان آپارتمانی با طراحی هنری و ارسال سریع در سراسر شهر.",
+    "گل قشنگ؛ گل‌فروشی آنلاین در شیراز برای خرید دسته‌گل، باکس گل، گل ارکیده، گیاه آپارتمانی و گل اشتراکی هفتگی، با طراحی هنری، ضمانت تازگی و ارسال سریع در شیراز.",
   phone: "09177246355",
-  mobile: "0912-345-6789",
+  mobile: "09177246355",
   email: "",
-  address: "شیراز، خیابان قصردشت تقاطع عفیف آباد",
+  address: "شیراز، خیابان قصردشت، تقاطع عفیف‌آباد",
+  city: "شیراز",
+  province: "فارس",
+  country: "IR",
+  postalCode: "",
+  openingHours: "همه‌روزه، ۸ صبح تا ۱۱ شب",
   instagram: "",
   whatsapp: "",
   telegram: "",
 } as const;
+
+/**
+ * Primary keyword clusters for Shiraz flower sales.
+ * Keep this list focused on terms real customers search for; long-tail
+ * variations live in page copy and category descriptions.
+ */
+export const SEO_KEYWORDS = [
+  "گل شیراز",
+  "شیراز گل",
+  "گل فروشی شیراز",
+  "خرید گل در شیراز",
+  "ارسال گل در شیراز",
+  "گل فروشی آنلاین شیراز",
+  "دسته گل شیراز",
+  "باکس گل شیراز",
+  "گل ارکیده شیراز",
+  "گل رز شیراز",
+  "گل تولد شیراز",
+  "گل عروسی شیراز",
+  "گل اشتراکی",
+  "اشتراک گل هفتگی",
+  "گل اشتراکی دفتر کار",
+  "گیاهان آپارتمانی شیراز",
+  "قیمت گل در شیراز",
+  "گل قشنگ",
+] as const;
+
+/** Well-known delivery areas in Shiraz, used on the local landing page. */
+export const SHIRAZ_AREAS = [
+  "قصردشت",
+  "عفیف‌آباد",
+  "معالی‌آباد",
+  "ستارخان",
+  "بلوار زند",
+  "چهارراه",
+  "ملاصدرا",
+  "فلسطین",
+  "بلوار رحمت",
+  "فرهنگ‌شهر",
+  "کوزه‌گری",
+  "پودونک",
+  "شهرک گلستان",
+  "اکبرآباد",
+  "ولی‌عصر",
+  "حافظیه",
+] as const;
 
 /** Author credits, shown in the browser console and on the “not WordPress” pages. */
 export const DEVELOPER = {
@@ -28,7 +79,8 @@ export const DEVELOPER = {
 export const NAV_ITEMS = [
   { title: "صفحه اصلی", href: "/" },
   { title: "محصولات", href: "/products" },
-  { title: "اشتراک گل هفتگی", href: "/subscriptions" },
+  { title: "گل شیراز", href: "/gol-shiraz" },
+  { title: "گل اشتراکی", href: "/subscriptions" },
   { title: "گل سفارشی", href: "/custom" },
   { title: "تماس با ما", href: "/contact" },
   { title: "درباره ما", href: "/about" },

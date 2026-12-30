@@ -6,6 +6,7 @@ import { CustomBuilderCta } from "@/components/storefront/custom-builder-cta";
 import { OccasionsSection } from "@/components/storefront/occasions-section";
 import { Newsletter } from "@/components/storefront/newsletter";
 import { SubscriptionCta } from "@/components/storefront/subscription-cta";
+import { LocalSeoSection } from "@/components/storefront/local-seo-section";
 import { safeGet, DataUnavailable } from "@/components/data-unavailable";
 import {
   fetchAllProducts,
@@ -17,11 +18,23 @@ import {
 } from "@/lib/queries";
 import type { Metadata } from "next";
 import { SITE } from "@/lib/constants";
+import { buildMetadata } from "@/lib/seo";
 
-export const metadata: Metadata = {
-  title: `${SITE.name} | ${SITE.tagline}`,
+export const metadata: Metadata = buildMetadata({
+  title: {
+    absolute: `${SITE.name} | گل‌فروشی آنلاین در شیراز؛ خرید و ارسال گل`,
+  },
   description: SITE.description,
-};
+  path: "/",
+  keywords: [
+    "گل شیراز",
+    "گل فروشی شیراز",
+    "خرید گل در شیراز",
+    "ارسال گل در شیراز",
+    "گل اشتراکی",
+  ],
+  imageAlt: "گل قشنگ؛ گل‌فروشی آنلاین در شیراز",
+});
 
 export default async function HomePage() {
   const [productsRes, bestRes, categoriesRes, settingsRes, subscriptionsRes] =
@@ -98,6 +111,7 @@ export default async function HomePage() {
         href="/products?sort=newest"
         tone="cream"
       />
+      <LocalSeoSection categories={flowerCategories} />
       <CustomBuilderCta />
       <OccasionsSection occasions={occasions} />
       <Newsletter />

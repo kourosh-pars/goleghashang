@@ -57,7 +57,7 @@ function CategoryCard({
 }) {
   return (
     <Link
-      href={`/products?category=${category.slug}`}
+      href={`/category/${category.slug}`}
       className={`group relative block overflow-hidden rounded-[1.4rem] rounded-tl-[0.6rem] shadow-card transition-shadow duration-500 hover:shadow-lift ${tall ? "min-h-72 md:min-h-full" : "aspect-[4/5]"} ${className ?? ""}`}
     >
       {category.image_path ? (

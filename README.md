@@ -126,7 +126,9 @@ STORAGE_IMAGE=docker.iranserver.com/supabase/storage-api:v0.46.4
 | `NEXT_PUBLIC_SUPABASE_ANON_KEY` | کلید عمومی (anon)                                                        |
 | `SUPABASE_SERVICE_ROLE_KEY`     | کلید سرویس — فقط سمت سرور، هرگز به مرورگر نمی‌رسد                        |
 | `SUPABASE_INTERNAL_URL`         | اختیاری؛ آدرس داخلی Supabase از دید سرور (در Docker: `http://kong:8000`) |
-| `NEXT_PUBLIC_SITE_URL`          | دامنه عمومی سایت (متادیتا، نقشه سایت)                                    |
+| `NEXT_PUBLIC_SITE_URL`          | دامنه عمومی سایت (متادیتا، canonical، نقشه سایت) — پروداکشن: `https://goleghashang.ir` |
+| `NEXT_PUBLIC_GOOGLE_SITE_VERIFICATION` | اختیاری؛ کد تأیید مالکیت در Google Search Console                |
+| `SITE_COMING_SOON`              | اختیاری؛ فقط برای حالت «به‌زودی» (`true`) — در پروداکشن خالی بماند تا سایت ایندکس شود |
 | `SUPABASE_FETCH_TIMEOUT_MS`     | اختیاری؛ مهلت درخواست‌ها (پیش‌فرض ۵۰۰۰)                                  |
 
 > ⚠️ اگر `JWT_SECRET` را در `docker/.env` عوض کنید، باید `ANON_KEY` و `SERVICE_ROLE_KEY`

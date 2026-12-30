@@ -2,11 +2,26 @@ import Image from "next/image";
 import Link from "next/link";
 import type { Metadata } from "next";
 import { Breadcrumbs } from "@/components/storefront/breadcrumbs";
+import { JsonLd } from "@/components/seo/json-ld";
+import {
+  absoluteUrl,
+  breadcrumbSchema,
+  buildMetadata,
+} from "@/lib/seo";
 
-export const metadata: Metadata = {
-  title: "درباره ما",
-  description: "داستان گل قشنگ؛ از یک گلخانه کوچک تا بوتیک آنلاین گل.",
-};
+export const metadata: Metadata = buildMetadata({
+  title: "درباره ما | گل‌فروشی آنلاین در شیراز",
+  description:
+    "داستان گل قشنگ؛ از یک مغازه کوچک گل در شیراز تا بوتیک آنلاین گل و گیاه با ۱۰+ سال تجربه در طراحی دسته‌گل، باکس گل و گل اشتراکی در شیراز.",
+  path: "/about",
+  keywords: [
+    "درباره گل قشنگ",
+    "گل فروشی شیراز",
+    "گل فروشی آنلاین شیراز",
+    "گالری گل شیراز",
+  ],
+  imageAlt: "درباره گل قشنگ؛ گل‌فروشی آنلاین در شیراز",
+});
 
 const VALUES = [
   {
@@ -35,7 +50,7 @@ const TIMELINE = [
   {
     year: "۱۳۹۲",
     title: "شروع کار",
-    desc: "یک مغازه کوچک گل در خیابان ولیعصر",
+    desc: "یک مغازه کوچک گل در شیراز",
   },
   {
     year: "۱۳۹۶",
@@ -45,7 +60,7 @@ const TIMELINE = [
   {
     year: "۱۳۹۹",
     title: "فروش آنلاین",
-    desc: "تولد سایت گل قشنگ و ارسال در سراسر تهران",
+    desc: "تولد سایت گل قشنگ و ارسال در سراسر شیراز",
   },
   {
     year: "۱۴۰۴",
@@ -55,8 +70,32 @@ const TIMELINE = [
 ];
 
 export default function AboutPage() {
+  const aboutUrl = absoluteUrl("/about");
+  const aboutLd = {
+    "@context": "https://schema.org",
+    "@type": "AboutPage",
+    "@id": `${aboutUrl}#webpage`,
+    url: aboutUrl,
+    name: "درباره گل قشنگ | گل‌فروشی آنلاین در شیراز",
+    description:
+      "داستان گل قشنگ؛ از یک مغازه کوچک گل در شیراز تا بوتیک آنلاین گل و گیاه.",
+    inLanguage: "fa-IR",
+    isPartOf: { "@id": `${absoluteUrl("/")}#website` },
+    about: { "@id": `${absoluteUrl("/")}#florist` },
+    mainEntity: { "@id": `${absoluteUrl("/")}#florist` },
+  };
+
   return (
     <div className="bg-ivory">
+      <JsonLd
+        data={[
+          aboutLd,
+          breadcrumbSchema([
+            { name: "صفحه اصلی", url: "/" },
+            { name: "درباره ما", url: "/about" },
+          ]),
+        ]}
+      />
       {/* hero */}
       <div className="border-b border-line bg-cream/70">
         <div className="shell grid items-center gap-10 py-12 md:py-16 lg:grid-cols-2">
@@ -84,7 +123,7 @@ export default function AboutPage() {
             <div className="petal-radius relative aspect-[4/5] overflow-hidden shadow-lift">
               <Image
                 src="/images/products/roses-pink-01.jpg"
-                alt="گل‌آرایی در گل قشنگ"
+                alt="گل‌آرایی دسته‌گل رز صورتی در گل قشنگ شیراز"
                 fill
                 sizes="(max-width: 1024px) 90vw, 40vw"
                 className="object-cover"
