@@ -1,10 +1,28 @@
 import type { Metadata } from "next";
 import { SEO_KEYWORDS, SITE } from "@/lib/constants";
 
-/** Canonical production origin. Override with NEXT_PUBLIC_SITE_URL per environment. */
-export const SITE_URL = (
-  process.env.NEXT_PUBLIC_SITE_URL || "https://goleghashang.ir"
-).replace(/\/+$/, "");
+const configuredSiteUrl = process.env.NEXT_PUBLIC_SITE_URL
+  ?.trim()
+  .replace(/\/+$/, "");
+const isLocalSiteUrl = configuredSiteUrl
+  ? /^https?:\/\/(localhost|127\.0\.0\.1|0\.0\.0\.0)(:\d+)?$/i.test(
+      configuredSiteUrl,
+    )
+  : false;
+
+/**
+ * Canonical production origin.
+ *
+ * Localhost values are ignored in production builds: Docker build args and
+ * local `.env` files often default `NEXT_PUBLIC_SITE_URL` to localhost, which
+ * would otherwise leak into canonical tags, Open Graph URLs, robots.txt and
+ * sitemap.xml. Non-local overrides (e.g. a staging domain) are still honored.
+ */
+export const SITE_URL =
+  configuredSiteUrl &&
+  !(process.env.NODE_ENV === "production" && isLocalSiteUrl)
+    ? configuredSiteUrl
+    : "https://goleghashang.ir";
 
 /** The generated brand OG image (src/app/opengraph-image.tsx). */
 export const DEFAULT_OG_IMAGE = "/opengraph-image";
